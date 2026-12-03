@@ -3,15 +3,15 @@
     bridge/.venv/bin/python web/scripts/make_icons.py
 
 Logo épuré, aligné sur la charte Epitech (noir en couleur principale) :
-un cube isométrique plat en niveaux de gris sur fond noir, suivi de
-l'underscore vert « Tech » de la charte. Aucun dégradé, aucune ombre.
+la silhouette d'une imprimante type A1 Mini vue de face (socle, plateau,
+colonne Z à gauche, bras X, tête d'impression) en niveaux de gris sur fond
+noir, avec la pièce en cours d'impression en vert « Tech ». Aucun dégradé.
 
 Une seule géométrie (repère 512×512) sert au SVG et aux PNG (Pillow, rendu 4×
 puis réduit pour l'anticrénelage). La variante maskable réduit le dessin pour
 qu'il tienne dans la zone sûre (cercle de 40 % du côté).
 """
 
-from math import cos, radians
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -19,37 +19,34 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent.parent / "public"
 
 BG = "#181818"         # noir Drift
-TOP = "#F2F3F7"        # face du dessus (Drift clair)
-LEFT = "#B9BCC5"       # face gauche
-RIGHT = "#6F737D"      # face droite
-UNDERSCORE = "#00FF97" # vert Tech
+LIGHT = "#F2F3F7"      # structure (colonne, bras)
+MID = "#B9BCC5"        # plateau, tête d'impression
+DARK = "#6F737D"       # socle, buse
+PRINT = "#00FF97"      # pièce imprimée (vert Tech)
 
 RADIUS = 104           # coins du fond (icône non maskable)
-C = (208, 256)         # arête avant du cube (sommet du milieu)
-A = 140                # longueur d'arête
-DX, DY = A * cos(radians(30)), A / 2
-# Underscore : bloc plein posé sur la ligne de base du cube, à sa droite
-BAR = (C[0] + DX + 14, C[1] + A - 28, C[0] + DX + 14 + 82, C[1] + A)
+
+
+def _rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+# Silhouette A1 Mini, vue de face (repère 512×512), dans l'ordre de dessin.
+SHAPES = [
+    (_rect(112, 372, 400, 408), DARK),                        # socle
+    (_rect(176, 352, 400, 372), MID),                         # plateau
+    (_rect(112, 104, 158, 408), LIGHT),                       # colonne Z
+    (_rect(112, 146, 392, 186), LIGHT),                       # bras X
+    (_rect(236, 186, 304, 262), MID),                         # tête d'impression
+    ([(256, 262), (284, 262), (276, 282), (264, 282)], DARK), # buse
+    (_rect(240, 300, 300, 352), PRINT),                       # pièce en cours
+]
 
 MASKABLE_SCALE = 0.8   # dessin réduit autour du centre pour la zone sûre
 
 
-def _faces():
-    cx, cy = C
-    top = [(cx, cy - A), (cx + DX, cy - DY), (cx, cy), (cx - DX, cy - DY)]
-    left = [(cx - DX, cy - DY), (cx, cy), (cx, cy + A), (cx - DX, cy + A - DY)]
-    right = [(cx, cy), (cx + DX, cy - DY), (cx + DX, cy + A - DY), (cx, cy + A)]
-    return top, left, right
-
-
-def _bar_poly():
-    x0, y0, x1, y1 = BAR
-    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-
-
 def _shapes():
-    top, left, right = _faces()
-    return [(left, LEFT), (right, RIGHT), (top, TOP), (_bar_poly(), UNDERSCORE)]
+    return SHAPES
 
 
 def _scaled(poly, k):
