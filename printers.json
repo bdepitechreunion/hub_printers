@@ -1,0 +1,7 @@
+[
+  { "id": "desyre",   "name": "DÉSYRÉ",   "model": "Bambu Lab A1 Mini", "hue": 145, "size": "mini",  "serial": "0300DA5C2900524" },
+  { "id": "sergi",    "name": "SERGI",    "model": "Bambu Lab A1 Mini", "hue": 210, "size": "mini",  "serial": "0300DA5C2901740" },
+  { "id": "sandati",  "name": "SANDATI",  "model": "Bambu Lab A1 Mini", "hue": 280, "size": "mini",  "serial": "0300DA5C2901638" },
+  { "id": "noah",     "name": "NOAH",     "model": "Bambu Lab A1 Mini", "hue": 38,  "size": "mini",  "serial": "0300DA5C2900438" },
+  { "id": "abdillah", "name": "ABDILLAH", "model": "Bambu Lab P1S",     "hue": 14,  "size": "large", "serial": "01P09C482101589" }
+]

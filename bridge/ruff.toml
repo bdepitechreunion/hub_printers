@@ -1,0 +1,8 @@
+target-version = "py311"
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "I", "SIM"]
+# La lib bambulabs_api lève des exceptions arbitraires : les except larges sont voulus.
+ignore = ["SIM105", "E501"]

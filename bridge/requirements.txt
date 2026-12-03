@@ -1,0 +1,4 @@
+bambulabs_api==2.6.6
+paho-mqtt==2.1.0
+pillow==12.2.0
+requests==2.33.1

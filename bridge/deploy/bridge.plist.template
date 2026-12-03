@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>__LABEL__</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__BRIDGE_DIR__/deploy/run.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO_DIR__</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <!-- Évite une boucle de redémarrage trop rapide si la config est cassée. -->
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <!-- Les logs applicatifs (rotation 5 Mo x 3) vont dans BRIDGE_LOG_FILE ;
+       ici seulement ce qui échappe au logging (crash Python). -->
+  <key>StandardErrorPath</key>
+  <string>__BRIDGE_DIR__/logs/stderr.log</string>
+  <key>StandardOutPath</key>
+  <string>/dev/null</string>
+</dict>
+</plist>

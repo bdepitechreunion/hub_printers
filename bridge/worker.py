@@ -1,0 +1,243 @@
+"""Un worker par imprimante : connexion, lecture périodique, reconnexion.
+
+Cycle de vie :
+- l'IP vient de la découverte SSDP (numéro de série), avec repli éventuel sur
+  `PRINTER_<ID>_IP` ;
+- si l'IP change, ou si la connexion ne donne rien pendant MAX_FAILURES cycles,
+  on déconnecte et on reconnecte proprement ;
+- l'état « offline » n'est poussé qu'une fois, à la transition ;
+- on ne logue que les changements d'état, pas chaque cycle.
+"""
+
+from __future__ import annotations
+
+import logging
+import socket
+import threading
+import time
+
+import bambulabs_api as bl
+
+import printer_reader as reader
+from config import PrinterConfig, Settings
+from discovery import PrinterDiscovery
+from supabase_api import OFFLINE_TELEMETRY, SupabaseAPI
+
+log = logging.getLogger("bridge.worker")
+
+MAX_FAILURES = 5        # cycles ratés avant de passer offline / reconnecter
+STOP_GRACE_SEC = 20     # après un stop, on ignore l'état remonté pendant ce délai
+CAMERA_MIN_INTERVAL = 5.0
+CONNECT_GRACE_SEC = 15   # délai laissé au MQTT pour s'établir avant de compter un échec
+MQTT_PORT = 8883
+
+STATE_ICONS = {"printing": "🖨 ", "paused": "⏸ ", "error": "⚠️ ", "idle": "✅", "offline": "💤"}
+
+
+def is_reachable(ip: str, port: int = MQTT_PORT, timeout: float = 3.0) -> bool:
+    try:
+        with socket.create_connection((ip, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+class PrinterWorker:
+    def __init__(self, cfg: PrinterConfig, settings: Settings, api: SupabaseAPI, discovery: PrinterDiscovery):
+        self.cfg = cfg
+        self.settings = settings
+        self.api = api
+        self.discovery = discovery
+
+        self._lock = threading.RLock()       # protège self._printer (commandes depuis le thread principal)
+        self._stop = threading.Event()
+        self._wake = threading.Event()       # réveil anticipé (changement d'IP)
+        self._thread: threading.Thread | None = None
+
+        self._printer: bl.Printer | None = None
+        self._ip: str | None = None
+        self._connected_at = 0.0
+        self._failures = 0
+        self._failure_reason: str | None = None
+        self._offline_pushed = False
+        self._last_summary: tuple | None = None
+        self._stop_grace_until = 0.0
+        self._last_camera_upload = 0.0
+        self._last_thumbnail_file: str | None = None
+
+    # ── Cycle de vie ──────────────────────────────────────────────────────
+
+    def start(self) -> None:
+        self._thread = threading.Thread(target=self._run, name=f"printer-{self.cfg.id}", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._wake.set()
+        if self._thread:
+            self._thread.join(timeout=5)
+        self._disconnect()
+
+    def notify_ip_change(self) -> None:
+        """Appelé par la découverte : on traite tout de suite au lieu d'attendre le cycle."""
+        self._wake.set()
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            started = time.monotonic()
+            try:
+                self.tick()
+            except Exception:
+                log.exception("%s : erreur inattendue", self.cfg.name)
+                self._register_failure("erreur inattendue")
+            remaining = self.settings.poll_seconds - (time.monotonic() - started)
+            self._wake.wait(max(0.5, remaining))
+            self._wake.clear()
+
+    # ── Un cycle ──────────────────────────────────────────────────────────
+
+    def tick(self) -> dict | None:
+        """Un cycle de lecture. Renvoie la télémétrie poussée (ou None)."""
+        ip = self.discovery.get_ip(self.cfg.serial) or self.cfg.fallback_ip
+        if not ip:
+            self._register_failure("pas vue sur le réseau")
+            return None
+
+        with self._lock:
+            if self._printer and ip != self._ip:
+                log.info("%s : IP changée %s → %s, reconnexion", self.cfg.name, self._ip, ip)
+                self._disconnect()
+
+            if not is_reachable(ip):
+                self._register_failure(f"injoignable ({ip})")
+                return None
+
+            if not self._printer:
+                self._connect(ip)
+                return None  # laisser le temps au premier message MQTT
+
+            data = reader.read_telemetry(self._printer)
+            mqtt_connected = self._printer.mqtt_client_connected()
+
+        if data["state"] == "connecting":
+            if not mqtt_connected and time.monotonic() - self._connected_at < CONNECT_GRACE_SEC:
+                return None  # connexion encore en cours
+            reason = ("MQTT connecté, en attente de données" if mqtt_connected
+                      else "MQTT refusé : code d'accès incorrect ?")
+            self._register_failure(reason, reconnect=True)
+            return None
+
+        if time.monotonic() < self._stop_grace_until and data["state"] != "idle":
+            data = {"state": "idle"}
+
+        if data["state"] in reader.PRINTING_STATES:
+            self._attach_media(data, ip)
+        else:
+            self._last_thumbnail_file = None
+
+        self._failures = 0
+        self._failure_reason = None
+        self._offline_pushed = False
+        ok = self.api.upsert_telemetry(self.cfg.id, data)
+        self._log_summary(data, ok)
+        return data
+
+    def _attach_media(self, data: dict, ip: str) -> None:
+        if self.settings.camera_enabled:
+            now = time.monotonic()
+            if now - self._last_camera_upload >= CAMERA_MIN_INTERVAL:
+                with self._lock:
+                    jpeg = reader.get_camera_jpeg(self._printer) if self._printer else None
+                if jpeg and self.api.upload(f"{self.cfg.id}/latest.jpg", jpeg, "image/jpeg"):
+                    self._last_camera_upload = now
+                    data["camera_version"] = int(time.time())
+
+        current_file = data.get("current_file")
+        if self.settings.thumbnails_enabled and current_file and current_file != self._last_thumbnail_file:
+            # Une seule tentative par fichier : le .3mf entier est téléchargé.
+            self._last_thumbnail_file = current_file
+            png = reader.get_thumbnail_ftps(ip, self.cfg.access_code, current_file)
+            if png and self.api.upload(f"{self.cfg.id}/thumbnail.png", png, "image/png"):
+                data["thumbnail_version"] = int(time.time())
+
+    # ── Connexion ─────────────────────────────────────────────────────────
+
+    def _connect(self, ip: str) -> None:
+        try:
+            printer = bl.Printer(ip, self.cfg.access_code, self.cfg.serial)
+            printer.mqtt_start()
+            if self.settings.camera_enabled:
+                printer.camera_start()
+        except Exception as e:
+            self._register_failure(f"connexion impossible ({e})")
+            return
+        self._printer, self._ip = printer, ip
+        self._connected_at = time.monotonic()
+        log.info("%s : connectée (%s)", self.cfg.name, ip)
+
+    def _disconnect(self) -> None:
+        with self._lock:
+            if self._printer:
+                try:
+                    self._printer.disconnect()
+                except Exception:
+                    pass
+            self._printer, self._ip = None, None
+
+    def _register_failure(self, reason: str, *, reconnect: bool = False) -> None:
+        self._failures += 1
+        if reason != self._failure_reason:  # une ligne par nouvelle cause, pas par cycle
+            self._failure_reason = reason
+            log.info("%s : %s", self.cfg.name, reason)
+        if self._failures < MAX_FAILURES:
+            return
+        if reconnect:
+            self._disconnect()
+            self._failures = 0
+        if not self._offline_pushed:
+            self._offline_pushed = True
+            self.api.upsert_telemetry(self.cfg.id, OFFLINE_TELEMETRY)
+            self._log_summary({"state": "offline"}, True, reason=reason)
+
+    # ── Commandes admin ───────────────────────────────────────────────────
+
+    def command(self, action: str) -> bool:
+        methods = {"stop": "stop_print", "pause": "pause_print", "resume": "resume_print"}
+        if action not in methods:
+            log.warning("%s : commande inconnue %r", self.cfg.name, action)
+            return False
+        with self._lock:
+            if not self._printer:
+                return False
+            try:
+                ok = bool(getattr(self._printer, methods[action])())
+            except Exception as e:
+                log.warning("%s : commande %s échouée (%s)", self.cfg.name, action, e)
+                return False
+        log.info("🎮 %s → %s : %s", self.cfg.name, action, "OK" if ok else "KO")
+        if ok and action == "stop":
+            self._stop_grace_until = time.monotonic() + STOP_GRACE_SEC
+            self.api.upsert_telemetry(self.cfg.id, {"state": "idle"})
+        return ok
+
+    # ── Logs ──────────────────────────────────────────────────────────────
+
+    def _log_summary(self, data: dict, ok: bool, *, reason: str = "") -> None:
+        state = data["state"]
+        parts = [f"{STATE_ICONS.get(state, '❓')} {self.cfg.name} : {state}"]
+        if state == "printing" and data.get("progress") is not None:
+            parts.append(f"{data['progress']}%")
+        if data.get("current_file"):
+            parts.append(str(data["current_file"]))
+        if data.get("error_code"):
+            parts.append(f"❌ {data['error_code']}")
+        if reason:
+            parts.append(f"({reason})")
+        if not ok:
+            parts.append("[supabase ✗]")
+        summary = " ".join(parts)
+        # Progression exclue de la comparaison : un log par changement d'état / de fichier.
+        key = (state, data.get("current_file"), data.get("error_code"), ok)
+        if key != self._last_summary:
+            self._last_summary = key
+            log.info(summary)
