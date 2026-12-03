@@ -26,6 +26,7 @@ from supabase_api import OFFLINE_TELEMETRY, SupabaseAPI
 log = logging.getLogger("bridge.worker")
 
 MAX_FAILURES = 5        # cycles ratés avant de passer offline / reconnecter
+OFFLINE_REFRESH_SEC = 120  # renvoi de l'état offline tant que l'imprimante ne répond pas
 STOP_GRACE_SEC = 20     # après un stop, on ignore l'état remonté pendant ce délai
 CAMERA_MIN_INTERVAL = 5.0
 CONNECT_GRACE_SEC = 15   # délai laissé au MQTT pour s'établir avant de compter un échec
@@ -59,7 +60,7 @@ class PrinterWorker:
         self._connected_at = 0.0
         self._failures = 0
         self._failure_reason: str | None = None
-        self._offline_pushed = False
+        self._offline_pushed_at: float | None = None
         self._last_summary: tuple | None = None
         self._stop_grace_until = 0.0
         self._last_camera_upload = 0.0
@@ -141,7 +142,7 @@ class PrinterWorker:
 
         self._failures = 0
         self._failure_reason = None
-        self._offline_pushed = False
+        self._offline_pushed_at = None
         ok = self.api.upsert_telemetry(self.cfg.id, data)
         self._log_summary(data, ok)
         return data
@@ -200,10 +201,15 @@ class PrinterWorker:
         if reconnect:
             self._disconnect()
             self._failures = 0
-        if not self._offline_pushed:
-            self._offline_pushed = True
+        # Renvoyé régulièrement (pas seulement une fois) pour corriger un état
+        # périmé écrit par ailleurs et garder updated_at à jour.
+        now = time.monotonic()
+        first = self._offline_pushed_at is None
+        if first or now - self._offline_pushed_at >= OFFLINE_REFRESH_SEC:
+            self._offline_pushed_at = now
             self.api.upsert_telemetry(self.cfg.id, OFFLINE_TELEMETRY)
-            self._log_summary({"state": "offline"}, True, reason=reason)
+            if first:
+                self._log_summary({"state": "offline"}, True, reason=reason)
 
     # ── Commandes admin ───────────────────────────────────────────────────
 
