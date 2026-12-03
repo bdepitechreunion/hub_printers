@@ -52,7 +52,7 @@ export function KioskPrinterCard({ printer, status, reservations, maintenance, t
   const who = currentJob?.firstName ? `${currentJob.firstName} ${currentJob.lastName}`.trim() : null;
 
   return (
-    <article className="kcard" style={{ '--k-accent': accent, '--slot-live': activeFilamentColor || undefined }}>
+    <article className="kcard" style={{ '--k-accent': accent }}>
       <div className="kcard__head">
         <h2 className="kcard__name">{printer.name}</h2>
         <span className="kcard__model">{printer.model.replace('Bambu Lab ', '')}</span>
@@ -123,7 +123,8 @@ export function KioskPrinterCard({ printer, status, reservations, maintenance, t
           const tiny = heightPct < 5;
           const cls = ['kslot', isLive && !isMaint && 'kslot--live', isMaint && 'kslot--maint', tiny && 'kslot--tiny'].filter(Boolean).join(' ');
           return (
-            <div key={r.id} className={cls} style={{ top: `${topPct}%`, height: `${heightPct}%` }}>
+            // 1 px de marge en haut et en bas : deux réservations qui se suivent restent distinctes.
+            <div key={r.id} className={cls} style={{ top: `calc(${topPct}% + 1px)`, height: `calc(${heightPct}% - 2px)` }}>
               {!tiny && (
                 <div className="kslot__name">{isMaint ? 'Maintenance' : `${r.firstName} ${r.lastName}`}</div>
               )}

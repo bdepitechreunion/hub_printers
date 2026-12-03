@@ -96,26 +96,22 @@
   position: absolute; top: -0.65em; left: 0; width: clamp(36px, 2.6vw, 52px);
   font-size: clamp(11px, 0.75vw, 15px); font-weight: 600; color: var(--fg-subtle); font-variant-numeric: tabular-nums;
 }
+/* Réservation : bloc plein, coins nets, texte contrasté lisible de loin (pas de liseré) */
 .kslot {
-  --s-accent: rgba(255,255,255,0.4);
+  --blk-bg: var(--surface-3); --blk-fg: var(--fg);
   position: absolute; left: clamp(40px, 2.8vw, 56px); right: 0; z-index: 2;
   min-height: 22px; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: center; gap: 2px;
-  padding: 4px 10px; border-radius: 8px;
-  background: color-mix(in srgb, var(--s-accent) 14%, var(--surface-2));
-  border-left: 4px solid var(--s-accent);
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  padding: 6px 12px; border-radius: 4px;
+  background: var(--blk-bg); color: var(--blk-fg);
 }
-.kslot--live { --s-accent: var(--slot-live, var(--st-printing-dot)); background: color-mix(in srgb, var(--s-accent) 24%, var(--surface-2)); }
-.kslot--maint {
-  --s-accent: var(--st-maintenance-dot);
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--s-accent) 18%, var(--surface-2)) 0 8px, color-mix(in srgb, var(--s-accent) 10%, var(--surface-2)) 8px 16px);
-}
-.kslot__name { font-size: clamp(11px, 0.78vw, 16px); font-weight: 600; color: var(--fg-muted); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kslot__time { font-family: var(--font-mono); font-size: clamp(13px, 1vw, 21px); font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
-.kslot--live .kslot__time { color: var(--s-accent); }
-.kslot__live { font-size: clamp(9.5px, 0.62vw, 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-accent); }
-.kslot--tiny { flex-direction: row; align-items: center; gap: 8px; padding: 0 8px; }
-.kslot--tiny .kslot__time { font-size: clamp(11px, 0.72vw, 14px); }
+.kslot--live  { --blk-bg: var(--epi-blue); --blk-fg: #FFFFFF; }
+.kslot--maint { --blk-bg: var(--epi-together); --blk-fg: var(--epi-black); }
+.kslot__name { font-size: clamp(13px, 0.9vw, 19px); font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kslot__time { font-family: var(--font-mono); font-size: clamp(13px, 0.95vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.kslot__live { font-size: clamp(10px, 0.65vw, 13px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.kslot--tiny { flex-direction: row; align-items: center; gap: 10px; padding: 0 10px; }
+.kslot--tiny .kslot__time { font-size: clamp(11px, 0.75vw, 15px); }
 .ktl__free {
   position: absolute; left: clamp(40px, 2.8vw, 56px); right: 0; top: 18%;
   text-align: center; color: var(--fg-subtle); font-size: clamp(12px, 0.8vw, 16px);

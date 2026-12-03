@@ -127,16 +127,20 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
     <div
       className={cls}
       // 1 px de marge en haut et en bas : deux réservations qui se suivent restent distinctes.
-      style={{ top: top + 1, height: Math.max(height - 2, 18), ...(liveColor ? { '--live': liveColor } : null) }}
+      style={{ top: top + 1, height: Math.max(height - 2, 18) }}
       title={`${name} · ${range}${r.project ? ` · ${r.project}` : ''}`}
     >
       {compact ? (
-        <span className="rblock__name">
-          {label} · <span className="tnum">{range}</span>
-        </span>
+        <>
+          {liveColor && <span className="rblock__fil" style={{ background: liveColor }} title="Filament en cours" />}
+          <span className="rblock__name" style={{ marginLeft: liveColor ? 6 : 0 }}>
+            {label} · <span className="tnum">{range}</span>
+          </span>
+        </>
       ) : (
         <>
           <div className="rblock__top">
+            {liveColor && <span className="rblock__fil" style={{ background: liveColor }} title="Filament en cours" />}
             <span className="rblock__name">{label === 'Toi' ? `${name} (toi)` : name}</span>
             <span className="rblock__dur">{fmtDuration(r.durationMin)}</span>
           </div>
