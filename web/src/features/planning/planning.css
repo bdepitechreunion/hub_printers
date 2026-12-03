@@ -143,9 +143,7 @@
 /* ── Panneaux (détail, mes réservations, stats, réservation) ─────────── */
 .hero {
   margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) 0; padding: var(--sp-6);
-  background:
-    radial-gradient(420px 200px at 0% 0%, oklch(0.7 0.14 var(--hue) / 0.2), transparent 70%),
-    var(--surface-2);
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   display: flex; flex-direction: column; gap: var(--sp-4);
 }
@@ -153,8 +151,7 @@
 .hero__badge {
   width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; color: #fff;
-  background: linear-gradient(135deg, oklch(0.68 0.15 var(--hue)), oklch(0.52 0.16 var(--hue)));
-  box-shadow: 0 6px 16px oklch(0.55 0.15 var(--hue) / 0.35);
+  background: oklch(0.58 0.15 var(--hue));
 }
 .hero__name { font-size: var(--fs-xl); }
 .hero__progress { display: flex; align-items: center; gap: var(--sp-4); }
@@ -220,7 +217,7 @@
 .peaks__bar--max { background: var(--accent); }
 .peaks__label { font-size: 9.5px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
 .rank { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-2xs); font-weight: 700; background: var(--surface-2); color: var(--fg-muted); }
-.rank--1 { background: var(--brand-gradient); color: #fff; }
+.rank--1 { background: var(--accent); color: var(--fg-on-brand); }
 
 /* Formulaire de réservation */
 .choice-grid { display: grid; gap: 6px; }

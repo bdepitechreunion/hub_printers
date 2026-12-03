@@ -9,28 +9,15 @@
   display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-10);
   padding: clamp(32px, 5vw, 72px);
   color: #F3F1FF;
-  background:
-    radial-gradient(600px 380px at 85% 15%, rgba(142, 107, 255, 0.45), transparent 65%),
-    radial-gradient(520px 360px at 10% 95%, rgba(255, 122, 142, 0.28), transparent 65%),
-    linear-gradient(160deg, #26214A 0%, #0C0B16 100%);
+  background: var(--brand-ink);
 }
-/* Trame isométrique discrète (couches d'impression) */
-.auth__brand::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
-  background-image:
-    repeating-linear-gradient(30deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(150deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 34px);
-  mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
-}
-.auth__brand > * { position: relative; }
 .auth__logo-row { display: flex; align-items: center; gap: 12px; }
 .auth__logo-row img { width: 40px; height: 40px; border-radius: 11px; }
 .auth__logo-row span { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
 .auth__hero-logo { width: clamp(120px, 14vw, 200px); height: auto; border-radius: 22%; box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); }
 .auth__headline { font-size: clamp(30px, 3.4vw, 52px); line-height: 1.05; letter-spacing: -0.035em; max-width: 14ch; }
 .auth__headline em {
-  font-style: normal; background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-style: normal; color: var(--brand-peach);
 }
 .auth__lead { font-size: var(--fs-md); color: rgba(243, 241, 255, 0.72); max-width: 42ch; margin-top: var(--sp-4); }
 .auth__features { display: flex; flex-wrap: wrap; gap: 8px; }

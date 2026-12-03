@@ -2,10 +2,7 @@
 .kiosk {
   height: 100vh; height: 100dvh; overflow: hidden;
   display: flex; flex-direction: column;
-  background:
-    radial-gradient(1200px 500px at 12% -10%, rgba(91, 63, 217, 0.22), transparent 60%),
-    radial-gradient(900px 400px at 95% -20%, rgba(255, 122, 142, 0.12), transparent 60%),
-    var(--bg);
+  background: var(--bg);
   color: var(--fg);
   --k-gap: clamp(10px, 0.8vw, 18px);
 }
@@ -69,12 +66,11 @@
   --k-accent: var(--fg-subtle);
   position: relative; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--k-accent) 9%, var(--surface)) 0%, var(--surface) 34%);
+  background: var(--surface);
   border: 1px solid var(--border); border-radius: clamp(14px, 1.1vw, 22px);
 }
 .kcard::before {
   content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--k-accent);
-  box-shadow: 0 0 24px var(--k-accent);
 }
 .kcard__head { padding: clamp(12px, 1vw, 20px) clamp(14px, 1.1vw, 22px) 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .kcard__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.55vw, 32px); letter-spacing: -0.01em; line-height: 1.05; }
@@ -103,7 +99,6 @@
 .ktl { position: relative; flex: 1; min-height: 0; margin: clamp(6px, 0.5vw, 10px) clamp(8px, 0.6vw, 12px) clamp(8px, 0.6vw, 12px); }
 .ktl__now {
   position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--now); z-index: 4;
-  box-shadow: 0 0 12px var(--now);
 }
 .ktl__now::before { content: ''; position: absolute; left: 0; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--now); }
 .ktl__hour { position: absolute; left: 0; right: 0; z-index: 1; }

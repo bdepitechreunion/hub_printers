@@ -31,7 +31,7 @@ button.cam:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .cam__sub { font-size: var(--fs-xs); color: rgba(255,255,255,0.72); margin-top: 3px; font-variant-numeric: tabular-nums; }
 .cam__pct { font-family: var(--font-display); font-weight: 650; font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
 .cam .progress { background: rgba(255,255,255,0.16); height: 4px; }
-.cam .progress__bar { background: var(--brand-gradient); }
+.cam .progress__bar { background: #fff; }
 .cam-meta { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--fg-subtle); }
 
 .cam-empty-state { max-width: 520px; margin: var(--sp-10) auto; text-align: center; padding: var(--sp-8) var(--sp-6); }

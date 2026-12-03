@@ -14,7 +14,6 @@
   --brand-rose-light: #FF7A8E;
   --brand-violet: #5B3FD9;
   --brand-violet-light: #8E6BFF;
-  --brand-gradient: linear-gradient(135deg, #FFAE6B 0%, #FF7A8E 45%, #8E6BFF 100%);
 
   /* Typo */
   --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
