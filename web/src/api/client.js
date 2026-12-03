@@ -3,8 +3,18 @@ import { createClient } from '@supabase/supabase-js';
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  // PKCE : le retour OAuth passe par ?code=…, retiré proprement de l'URL
+  // (le flux implicite laisse un « # » vide à la fin de l'adresse).
+  { auth: { flowType: 'pkce' } }
 );
+
+// Secours : retire un « # » vide resté en fin d'URL après la connexion.
+supabase.auth.onAuthStateChange(() => {
+  if (window.location.href.endsWith('#')) {
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  }
+});
 
 /**
  * Un delete refusé par le RLS ne renvoie pas d'erreur, seulement 0 ligne :
