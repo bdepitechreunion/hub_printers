@@ -1,7 +1,7 @@
 import React from 'react';
 
 const STORAGE_KEY = 'tek3d-theme';
-const THEME_COLORS = { light: '#F5F4FA', dark: '#0C0B16' };
+const THEME_COLORS = { light: '#F2F3F7', dark: '#101010' };
 
 function readPref() {
   try { return localStorage.getItem(STORAGE_KEY) || 'auto'; } catch { return 'auto'; }

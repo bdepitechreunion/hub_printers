@@ -12,8 +12,8 @@
   border-bottom: 1px solid var(--border);
 }
 .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; color: inherit; }
-.brand__logo { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 2px 8px rgba(38, 33, 74, 0.25); }
-.brand__name { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; line-height: 1; }
+.brand__logo { width: 32px; height: 32px; border-radius: 8px; }
+.brand__name { font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; }
 .brand__tag { font-size: var(--fs-2xs); color: var(--fg-subtle); margin-top: 3px; white-space: nowrap; }
 
 .header__nav { margin-left: var(--sp-2); }
@@ -78,7 +78,7 @@
   background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
   font-size: var(--fs-xs); color: var(--fg-muted); white-space: nowrap;
 }
-.stat-chip strong { font-family: var(--font-display); font-size: var(--fs-md); color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.stat-chip strong { font-family: var(--font-mono); font-size: var(--fs-base); color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .now-chip { color: var(--fg-muted); font-size: var(--fs-xs); display: inline-flex; align-items: center; gap: 8px; text-transform: capitalize; }
 .now-chip .dot { --c-dot: var(--now); }
 .page-search { display: none; margin-bottom: var(--sp-4); }
@@ -126,8 +126,7 @@
   .tab--cta .tab__fab {
     width: 46px; height: 46px; border-radius: 15px; margin-top: -4px;
     display: flex; align-items: center; justify-content: center;
-    background: var(--accent); color: #fff;
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--accent); color: var(--fg-on-brand);
   }
   .menu { position: fixed; top: calc(var(--header-h) + env(safe-area-inset-top) + 6px); right: 12px; left: 12px; width: auto; }
 }

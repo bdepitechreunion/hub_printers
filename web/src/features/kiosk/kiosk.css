@@ -14,15 +14,14 @@
   padding: clamp(12px, 1.2vw, 24px) clamp(16px, 1.6vw, 32px) clamp(8px, 0.8vw, 16px);
 }
 .kiosk__brand { display: flex; align-items: center; gap: clamp(12px, 1vw, 20px); min-width: 0; }
-.kiosk__logo { width: clamp(44px, 3.4vw, 68px); height: clamp(44px, 3.4vw, 68px); border-radius: 24%; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
-.kiosk__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.6vw, 32px); letter-spacing: -0.02em; line-height: 1; }
+.kiosk__logo { width: clamp(44px, 3.4vw, 68px); height: clamp(44px, 3.4vw, 68px); border-radius: 22%; }
+.kiosk__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(20px, 1.6vw, 32px); letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; }
 .kiosk__date { font-size: clamp(12px, 0.85vw, 17px); color: var(--fg-muted); margin-top: 6px; }
 .kiosk__date::first-letter { text-transform: uppercase; }
 .kiosk__meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 .kiosk__clock {
-  font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums;
-  font-size: clamp(44px, 4.6vw, 96px); letter-spacing: -0.03em; line-height: 1;
-}
+  font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums;
+  font-size: clamp(44px, 4.6vw, 96px); letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; }
 .kiosk__clock-sep { animation: tk-blink 2s steps(1) infinite; opacity: 0.6; }
 .kiosk__right { display: flex; justify-content: flex-end; }
 
@@ -43,13 +42,13 @@
 /* QR */
 .kiosk-qr { display: flex; align-items: center; gap: clamp(12px, 1vw, 22px); }
 .kiosk-qr__text { text-align: right; }
-.kiosk-qr__title { font-family: var(--font-display); font-weight: 650; font-size: clamp(15px, 1.15vw, 24px); letter-spacing: -0.01em; }
+.kiosk-qr__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(15px, 1.15vw, 24px); letter-spacing: 0.01em; text-transform: uppercase; }
 .kiosk-qr__sub { font-size: clamp(12px, 0.8vw, 16px); color: var(--fg-muted); margin-top: 4px; }
 .kiosk-qr__sub strong { color: var(--fg); font-weight: 600; }
 .kiosk-qr__code {
   width: var(--qr); height: var(--qr); padding: 8px; box-sizing: content-box;
   background: #fff; border-radius: 14px; flex-shrink: 0;
-  box-shadow: 0 0 0 4px rgba(142, 107, 255, 0.35), 0 10px 30px rgba(0,0,0,0.45);
+  box-shadow: 0 0 0 4px var(--epi-tech);
 }
 .kiosk-qr__code svg { width: 100%; height: 100%; }
 
@@ -73,15 +72,15 @@
   content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--k-accent);
 }
 .kcard__head { padding: clamp(12px, 1vw, 20px) clamp(14px, 1.1vw, 22px) 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.kcard__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.55vw, 32px); letter-spacing: -0.01em; line-height: 1.05; }
+.kcard__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(20px, 1.55vw, 32px); letter-spacing: 0.01em; line-height: 1.05; text-transform: uppercase; }
 .kcard__model { font-size: clamp(10.5px, 0.7vw, 14px); color: var(--fg-subtle); white-space: nowrap; }
 
 .kcard__status { padding: clamp(10px, 0.8vw, 16px) clamp(14px, 1.1vw, 22px) clamp(12px, 0.9vw, 18px); border-bottom: 1px solid var(--border); }
 .kcard__state-row { display: flex; align-items: center; gap: clamp(10px, 0.8vw, 16px); }
-.kcard__state { font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 1.35vw, 28px); letter-spacing: -0.015em; line-height: 1.1; color: var(--k-accent); }
+.kcard__state { font-family: var(--font-display); font-weight: 400; font-size: clamp(18px, 1.35vw, 28px); letter-spacing: 0.01em; line-height: 1.1; color: var(--k-accent); text-transform: uppercase; }
 .kcard__detail { font-size: clamp(12px, 0.85vw, 17px); color: var(--fg-muted); margin-top: 4px; line-height: 1.35; }
 .kcard__detail strong { color: var(--fg); font-weight: 650; }
-.kcard__eta { font-family: var(--font-display); font-weight: 600; font-size: clamp(14px, 1vw, 20px); color: var(--fg); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.kcard__eta { font-family: var(--font-mono); font-weight: 700; font-size: clamp(14px, 1vw, 20px); color: var(--fg); font-variant-numeric: tabular-nums; margin-top: 4px; }
 .kcard__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .kcard__chips .chip { height: clamp(22px, 1.4vw, 28px); font-size: clamp(11px, 0.72vw, 14px); padding: 0 9px; background: rgba(255,255,255,0.06); color: var(--fg-muted); }
 .kcard__icon {
@@ -122,7 +121,7 @@
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--s-accent) 18%, var(--surface-2)) 0 8px, color-mix(in srgb, var(--s-accent) 10%, var(--surface-2)) 8px 16px);
 }
 .kslot__name { font-size: clamp(11px, 0.78vw, 16px); font-weight: 600; color: var(--fg-muted); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kslot__time { font-family: var(--font-display); font-size: clamp(13px, 1vw, 21px); font-weight: 650; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.kslot__time { font-family: var(--font-mono); font-size: clamp(13px, 1vw, 21px); font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
 .kslot--live .kslot__time { color: var(--s-accent); }
 .kslot__live { font-size: clamp(9.5px, 0.62vw, 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-accent); }
 .kslot--tiny { flex-direction: row; align-items: center; gap: 8px; padding: 0 8px; }

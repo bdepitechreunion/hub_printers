@@ -1,6 +1,8 @@
 /* Styles globaux : reset, base, composants partagés, animations. */
-@import '@fontsource-variable/inter/index.css';
-@import '@fontsource-variable/space-grotesk/index.css';
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource/space-mono/latin-400.css';
+@import '@fontsource/space-mono/latin-700.css';
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -10,7 +12,6 @@ body {
   font-family: var(--font-sans);
   font-size: var(--fs-base);
   line-height: var(--lh-base);
-  font-feature-settings: 'cv11', 'ss01';
   background: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -18,7 +19,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
 }
-h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: var(--lh-tight); }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; line-height: var(--lh-tight); text-transform: uppercase; }
 p { margin: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -53,7 +54,7 @@ img, svg { display: block; }
 .btn--full { width: 100%; }
 .btn--icon { padding: 0; width: var(--btn-h); }
 
-.btn--primary { background: var(--accent); color: var(--fg-on-brand); box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 1px 2px rgba(38,33,74,0.2); }
+.btn--primary { background: var(--accent); color: var(--fg-on-brand); }
 .btn--primary:hover:not(:disabled) { background: var(--accent-hover); }
 .btn--ink { background: var(--fg); color: var(--bg); }
 .btn--ink:hover:not(:disabled) { opacity: 0.88; }
@@ -124,7 +125,7 @@ img, svg { display: block; }
 
 /* ── Libellés de section, champs ─────────────────────────────────────── */
 .eyebrow {
-  font-size: var(--fs-2xs); font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em;
+  font-family: var(--font-mono); font-size: var(--fs-2xs); font-weight: 400; text-transform: uppercase; letter-spacing: 0.04em;
   color: var(--fg-subtle);
 }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
@@ -327,5 +328,16 @@ textarea.field { resize: none; line-height: 1.45; }
 .ring { position: relative; flex-shrink: 0; }
 .ring__label {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-display); font-weight: 650; letter-spacing: -0.02em; color: var(--fg);
+  font-family: var(--font-mono); font-weight: 700; letter-spacing: -0.02em; color: var(--fg);
 }
+
+/* Underscore de ponctuation après les titres (charte « les codes du code ») */
+.page-head__title::after, .sheet__title::after, .admin-section__title::after,
+.auth__headline::after, .auth__title::after, .cam-empty-state h2::after {
+  content: ''; display: inline-block; width: 0.42em; height: 0.12em; margin-left: 0.08em;
+  background: var(--underscore); vertical-align: baseline;
+}
+/* Balises ouvrantes / fermantes pour mettre une info en avant */
+.tag { font-family: var(--font-mono); }
+.tag::before { content: '<'; color: var(--tag-c, var(--underscore)); }
+.tag::after { content: '/>'; color: var(--tag-c, var(--underscore)); }

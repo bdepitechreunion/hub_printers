@@ -85,7 +85,7 @@ export function PrinterDetailPanel({ open, printerId, onClose, reservations, me,
               color={isPaused ? 'var(--st-paused-dot)' : (liveColor || 'var(--st-printing-dot)')}
             />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 650, fontSize: 'var(--fs-lg)' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 'var(--fs-md)' }}>
                 {isPaused ? 'Impression en pause' : `Fin dans ${fmtRelativeFuture(status.etaMin)}`}
               </div>
               {tel?.current_file && (

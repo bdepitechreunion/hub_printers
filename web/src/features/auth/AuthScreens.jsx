@@ -33,19 +33,22 @@ export function LoginScreen() {
   return (
     <div className="auth">
       <aside className="auth__brand">
+        <span className="auth__pixel auth__pixel--a" aria-hidden="true" />
+        <span className="auth__pixel auth__pixel--b" aria-hidden="true" />
+        <span className="auth__pixel auth__pixel--c" aria-hidden="true" />
         <div className="auth__logo-row">
           <img src="/icon.svg" alt="" />
           <span>Tek3D</span>
         </div>
         <div>
-          <img className="auth__hero-logo" src="/icon.svg" alt="" style={{ marginBottom: 'var(--sp-8)' }} />
-          <h1 className="auth__headline">Les imprimantes 3D du hub, <em>sans file d'attente.</em></h1>
+          <h1 className="auth__headline">Les imprimantes 3D du hub</h1>
+          <p className="auth__tagline"><span className="tag">sans file d'attente</span></p>
           <p className="auth__lead">Réserve un créneau, suis ton impression en direct et récupère ta pièce au bon moment.</p>
         </div>
         <div className="auth__features">
-          <span className="auth__feature"><Icon name="calendar" size={14} />Planning 24 h</span>
-          <span className="auth__feature"><Icon name="camera" size={14} />Caméras en direct</span>
-          <span className="auth__feature"><Icon name="bell" size={14} />Rappels de créneau</span>
+          <span className="tag">Planning 24 h</span>
+          <span className="tag">Caméras en direct</span>
+          <span className="tag">Rappels de créneau</span>
         </div>
       </aside>
 
@@ -57,7 +60,7 @@ export function LoginScreen() {
             ton adresse <strong>@epitech.eu</strong>.
           </p>
 
-          <Btn variant="github" size="lg" full onClick={handleGitHub} disabled={loading}>
+          <Btn variant="primary" size="lg" full onClick={handleGitHub} disabled={loading}>
             <GitHubMark />
             {loading ? 'Redirection vers GitHub…' : 'Continuer avec GitHub'}
           </Btn>

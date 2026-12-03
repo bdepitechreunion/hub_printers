@@ -1,4 +1,4 @@
-/* Écran de connexion : panneau de marque + carte GitHub. */
+/* Écran de connexion : panneau charte Epitech (noir, grille blueprint, pixels) + carte GitHub. */
 .auth {
   min-height: 100vh; min-height: 100dvh;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -8,35 +8,36 @@
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-10);
   padding: clamp(32px, 5vw, 72px);
-  color: #F3F1FF;
-  background: var(--brand-ink);
+  background-color: var(--epi-black);
+  /* Grille de points façon blueprint (charte, page « Grille ») */
+  background-image: radial-gradient(rgba(242, 243, 247, 0.16) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  color: var(--epi-drift);
 }
+/* Carrés « pixels » en surimpression, blanc à faible opacité */
+.auth__pixel { position: absolute; background: rgba(242, 243, 247, 0.07); pointer-events: none; }
+.auth__pixel--a { width: 132px; height: 132px; top: 10%; right: 18%; }
+.auth__pixel--b { width: 132px; height: 132px; top: calc(10% + 132px); right: calc(18% - 132px); }
+.auth__pixel--c { width: 88px; height: 88px; bottom: 16%; right: 8%; background: rgba(242, 243, 247, 0.05); }
+.auth__brand > :not(.auth__pixel) { position: relative; }
+
 .auth__logo-row { display: flex; align-items: center; gap: 12px; }
-.auth__logo-row img { width: 40px; height: 40px; border-radius: 11px; }
-.auth__logo-row span { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
-.auth__hero-logo { width: clamp(120px, 14vw, 200px); height: auto; border-radius: 22%; box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); }
-.auth__headline { font-size: clamp(30px, 3.4vw, 52px); line-height: 1.05; letter-spacing: -0.035em; max-width: 14ch; }
-.auth__headline em {
-  font-style: normal; color: var(--brand-peach);
-}
-.auth__lead { font-size: var(--fs-md); color: rgba(243, 241, 255, 0.72); max-width: 42ch; margin-top: var(--sp-4); }
-.auth__features { display: flex; flex-wrap: wrap; gap: 8px; }
-.auth__feature {
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 32px; padding: 0 12px; border-radius: var(--r-full);
-  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
-  font-size: var(--fs-xs); font-weight: 550; color: rgba(243, 241, 255, 0.85);
-}
+.auth__logo-row img { width: 40px; height: 40px; border-radius: 9px; }
+.auth__logo-row span { font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: 0.01em; text-transform: uppercase; }
+.auth__headline { font-size: clamp(44px, 5.4vw, 88px); line-height: 0.98; max-width: 11ch; color: var(--epi-drift); }
+.auth__tagline { font-family: var(--font-mono); font-size: clamp(14px, 1.2vw, 18px); margin-top: var(--sp-5); color: var(--epi-drift); }
+.auth__tagline .tag { --tag-c: var(--epi-tech); }
+.auth__lead { font-size: var(--fs-md); color: rgba(242, 243, 247, 0.7); max-width: 42ch; margin-top: var(--sp-3); }
+.auth__features { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-mono); font-size: var(--fs-sm); color: rgba(242, 243, 247, 0.85); }
+.auth__features .tag:nth-child(1) { --tag-c: var(--epi-tech); }
+.auth__features .tag:nth-child(2) { --tag-c: var(--epi-together); }
+.auth__features .tag:nth-child(3) { --tag-c: var(--epi-tomorrow); }
 
 .auth__panel { display: flex; align-items: center; justify-content: center; padding: var(--sp-8) var(--sp-6); }
 .auth__card { width: min(400px, 100%); }
-.auth__title { font-size: var(--fs-2xl); letter-spacing: -0.03em; }
-.auth__text { font-size: var(--fs-base); color: var(--fg-muted); margin: 10px 0 var(--sp-6); line-height: 1.55; }
-.auth__text strong { color: var(--fg); font-weight: 650; }
-.btn--github { background: #17142B; color: #fff; }
-.btn--github:hover:not(:disabled) { background: #26214A; }
-[data-theme="dark"] .btn--github { background: #F3F1FF; color: #17142B; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn--github { background: #F3F1FF; color: #17142B; } }
+.auth__title { font-size: var(--fs-2xl); }
+.auth__text { font-size: var(--fs-base); color: var(--fg-muted); margin: 12px 0 var(--sp-6); line-height: 1.55; }
+.auth__text strong { color: var(--fg); font-weight: 600; }
 .auth__error { margin-top: var(--sp-3); }
 .auth__note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-xs); color: var(--fg-subtle); margin-top: var(--sp-4); line-height: 1.45; }
 .auth__install {
@@ -48,6 +49,7 @@
 @media (max-width: 860px) {
   .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .auth__brand { gap: var(--sp-6); padding: calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-5) var(--sp-8); }
-  .auth__hero-logo, .auth__features { display: none; }
+  .auth__features, .auth__pixel--b, .auth__pixel--c { display: none; }
+  .auth__pixel--a { width: 72px; height: 72px; top: 18px; right: 18px; }
   .auth__panel { align-items: flex-start; padding: var(--sp-8) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom)); }
 }
