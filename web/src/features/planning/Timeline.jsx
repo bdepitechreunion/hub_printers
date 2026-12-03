@@ -1,6 +1,7 @@
 import { NOW_FIXED, fmtDuration, fmtTime, getNextSlotOffset } from '../../lib/time.js';
 import { Icon } from '../../components/Icon.jsx';
 import { isBdeReservation } from '../../lib/bde.js';
+import { readableTextOn } from '../../lib/colors.js';
 
 /**
  * Frise verticale des prochaines heures (0 = maintenant, en haut).
@@ -127,20 +128,19 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
     <div
       className={cls}
       // 1 px de marge en haut et en bas : deux réservations qui se suivent restent distinctes.
-      style={{ top: top + 1, height: Math.max(height - 2, 18) }}
+      // Créneau en cours : fond = couleur réelle du filament, texte noir ou blanc selon le contraste.
+      style={{ top: top + 1, height: Math.max(height - 2, 18), ...(liveColor ? { '--live-bg': liveColor, '--live-fg': readableTextOn(liveColor) } : null) }}
       title={`${name} · ${range}${r.project ? ` · ${r.project}` : ''}`}
     >
       {compact ? (
         <>
-          {liveColor && <span className="rblock__fil" style={{ background: liveColor }} title="Filament en cours" />}
-          <span className="rblock__name" style={{ marginLeft: liveColor ? 6 : 0 }}>
+          <span className="rblock__name">
             {label} · <span className="tnum">{range}</span>
           </span>
         </>
       ) : (
         <>
           <div className="rblock__top">
-            {liveColor && <span className="rblock__fil" style={{ background: liveColor }} title="Filament en cours" />}
             <span className="rblock__name">{label === 'Toi' ? `${name} (toi)` : name}</span>
             <span className="rblock__dur">{fmtDuration(r.durationMin)}</span>
           </div>

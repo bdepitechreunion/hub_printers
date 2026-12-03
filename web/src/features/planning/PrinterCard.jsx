@@ -87,7 +87,7 @@ export function PrinterCard({ printer, status, reservations, allReservations, me
           searchQuery={searchQuery}
           onSlotClick={maintenance ? null : ((min) => onSlotClick && onSlotClick(printer.id, min))}
           onItemCancel={onCancel}
-          activeFilamentColor={liveColor}
+          activeFilamentColor={ams.colors.length ? ams.colors[ams.active ?? 0] : null}
         />
       </div>
     </article>

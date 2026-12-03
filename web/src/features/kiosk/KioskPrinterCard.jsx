@@ -1,5 +1,5 @@
 import React from 'react';
-import { safeFilamentColor } from '../../lib/colors.js';
+import { readableTextOn, safeFilamentColor } from '../../lib/colors.js';
 import { parseAmsColors } from '../../lib/telemetry.js';
 import { NOW_FIXED, fmtRelativeFuture, fmtTime, fmtTimeRound } from '../../lib/time.js';
 import { FilamentSwatches } from '../../components/FilamentSwatches.jsx';
@@ -18,7 +18,10 @@ const STATE_ICON = {
 
 export function KioskPrinterCard({ printer, status, reservations, maintenance, telemetry }) {
   const ams = React.useMemo(() => parseAmsColors(telemetry), [telemetry]);
-  const activeFilamentColor = ams.colors.length ? safeFilamentColor(ams.colors[ams.active ?? 0]) : null;
+  const rawFilamentColor = ams.colors.length ? ams.colors[ams.active ?? 0] : null;
+  const activeFilamentColor = rawFilamentColor ? safeFilamentColor(rawFilamentColor) : null;
+  // Créneau en cours : fond = couleur réelle du filament, texte noir ou blanc selon le contraste.
+  const liveSlotStyle = rawFilamentColor ? { '--live-bg': rawFilamentColor, '--live-fg': readableTextOn(rawFilamentColor) } : null;
 
   const elapsedMin = (Date.now() - NOW_FIXED.getTime()) / 60_000;
 
@@ -120,11 +123,13 @@ export function KioskPrinterCard({ printer, status, reservations, maintenance, t
           const heightPct = (visEnd - visStart) / WINDOW_MIN * 100;
           const isLive = r.startMin <= elapsedMin;
           const isMaint = r.isMaintenance === true;
+          // Très court : l'heure seule ; court (< 1 h) : nom et heure sur une ligne ; sinon sur deux lignes.
           const tiny = heightPct < 5;
-          const cls = ['kslot', isLive && !isMaint && 'kslot--live', isMaint && 'kslot--maint', tiny && 'kslot--tiny'].filter(Boolean).join(' ');
+          const short = !tiny && heightPct < 10;
+          const cls = ['kslot', isLive && !isMaint && 'kslot--live', isMaint && 'kslot--maint', (tiny || short) && 'kslot--tiny'].filter(Boolean).join(' ');
           return (
             // 1 px de marge en haut et en bas : deux réservations qui se suivent restent distinctes.
-            <div key={r.id} className={cls} style={{ top: `calc(${topPct}% + 1px)`, height: `calc(${heightPct}% - 2px)` }}>
+            <div key={r.id} className={cls} style={{ top: `calc(${topPct}% + 1px)`, height: `calc(${heightPct}% - 2px)`, ...(isLive && !isMaint ? liveSlotStyle : null) }}>
               {!tiny && (
                 <div className="kslot__name">{isMaint ? 'Maintenance' : `${r.firstName} ${r.lastName}`}</div>
               )}
@@ -133,7 +138,7 @@ export function KioskPrinterCard({ printer, status, reservations, maintenance, t
                   ? `${fmtTimeRound(r.startMin)} - ${fmtTimeRound(r.startMin + r.durationMin)}`
                   : `${fmtTime(r.startMin)} - ${fmtTime(r.startMin + r.durationMin)}`}
               </div>
-              {isLive && !tiny && !isMaint && <div className="kslot__live">En cours</div>}
+              {isLive && !tiny && !short && !isMaint && <div className="kslot__live">En cours</div>}
             </div>
           );
         })}

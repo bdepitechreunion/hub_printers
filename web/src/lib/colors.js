@@ -31,3 +31,11 @@ export function swatchBorder(hex, {
   const brightness = (r * 299 + g * 587 + b * 114) / 1000;
   return brightness > 160 ? onLight : onDark;
 }
+
+// Couleur de texte lisible (noir ou blanc) sur un fond hex, d'après sa luminance relative (WCAG).
+export function readableTextOn(hex) {
+  if (!hex || !/^#[0-9a-f]{6}/i.test(hex)) return '#FFFFFF';
+  const lin = (c) => { const v = parseInt(c, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(hex.slice(1, 3)) + 0.7152 * lin(hex.slice(3, 5)) + 0.0722 * lin(hex.slice(5, 7));
+  return L > 0.179 ? '#181818' : '#FFFFFF';
+}

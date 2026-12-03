@@ -100,18 +100,21 @@
 .kslot {
   --blk-bg: var(--surface-3); --blk-fg: var(--fg);
   position: absolute; left: clamp(40px, 2.8vw, 56px); right: 0; z-index: 2;
-  min-height: 22px; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  min-height: 24px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
   padding: 6px 12px; border-radius: 4px;
   background: var(--blk-bg); color: var(--blk-fg);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
-.kslot--live  { --blk-bg: var(--epi-blue); --blk-fg: #FFFFFF; }
+/* En cours : couleur du filament (repli vert Tech si inconnue) */
+.kslot--live  { --blk-bg: var(--live-bg, var(--epi-tech)); --blk-fg: var(--live-fg, var(--epi-black)); }
 .kslot--maint { --blk-bg: var(--epi-together); --blk-fg: var(--epi-black); }
-.kslot__name { font-size: clamp(13px, 0.9vw, 19px); font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kslot__time { font-family: var(--font-mono); font-size: clamp(13px, 0.95vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
-.kslot__live { font-size: clamp(10px, 0.65vw, 13px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.kslot__name { font-size: clamp(14px, 1vw, 21px); font-weight: 650; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kslot__time { font-family: var(--font-mono); font-size: clamp(15px, 1.1vw, 23px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.kslot__live { font-size: clamp(11px, 0.72vw, 14px); font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
 .kslot--tiny { flex-direction: row; align-items: center; gap: 10px; padding: 0 10px; }
-.kslot--tiny .kslot__time { font-size: clamp(11px, 0.75vw, 15px); }
+.kslot--tiny .kslot__time { font-size: clamp(12px, 0.8vw, 16px); }
+.kslot--tiny .kslot__name { flex: 1; min-width: 0; font-size: clamp(12px, 0.85vw, 17px); }
 .ktl__free {
   position: absolute; left: clamp(40px, 2.8vw, 56px); right: 0; top: 18%;
   text-align: center; color: var(--fg-subtle); font-size: clamp(12px, 0.8vw, 16px);
