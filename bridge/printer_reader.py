@@ -104,35 +104,46 @@ def _temp(p: bl.Printer, method: str) -> float | None:
     return round(f, 1) if f > 0 else None
 
 
-def get_ams_data(p: bl.Printer) -> dict | None:
-    """{"colors": [...], "active": index?} ; None si le hub AMS n'est pas encore remonté."""
-    tray_colors: dict[int, str] = {}  # id global (ams*4 + slot) → couleur
-    try:
-        hub = p.ams_hub()
-    except Exception:
-        return None
-    if not hub:
-        return None
-    try:
-        for ams_id, ams_obj in sorted(getattr(hub, "ams_hub", {}).items()):
-            trays = getattr(ams_obj, "filament_trays", {})
-            items = trays.items() if isinstance(trays, dict) else enumerate(trays)
-            for tray_id, tray in items:
-                color = getattr(tray, "tray_color", None)
-                if isinstance(color, str) and len(color) >= 6:
-                    tray_colors[int(ams_id) * 4 + int(tray_id)] = f"#{color[:6].upper()}"
-    except Exception:
-        pass
+EXTERNAL_SPOOL = 254  # tray_now quand la bobine externe est utilisée (255 = aucune)
 
-    ordered = sorted(tray_colors)
-    result: dict = {"colors": [tray_colors[i] for i in ordered]}
-    if ordered:
-        try:
-            tray_now = _int(_print_data(p).get("ams", {}).get("tray_now"))
-            if tray_now in tray_colors:
-                result["active"] = ordered.index(tray_now)
-        except Exception:
-            pass
+
+def _tray_color(tray: dict) -> str | None:
+    """'#RRGGBB' d'un emplacement, ou None s'il est vide."""
+    color = tray.get("tray_color")
+    if not isinstance(color, str) or len(color) < 6 or not tray.get("tray_type"):
+        return None
+    return f"#{color[:6].upper()}"
+
+
+def get_ams_data(p: bl.Printer) -> dict | None:
+    """{"colors": [...], "active": index?} ; None si l'état AMS n'est pas encore remonté.
+
+    Lu dans le MQTT brut (print.ams / print.vt_tray) : l'objet ams_hub de
+    bambulabs_api reste vide sur certains modèles (P1S).
+    """
+    data = _print_data(p)
+    ams = data.get("ams")
+    vt_tray = data.get("vt_tray")
+    if not isinstance(ams, dict) and not isinstance(vt_tray, dict):
+        return None
+
+    slots: dict[int, str] = {}  # id global (ams*4 + slot) → couleur
+    units = ams.get("ams", []) if isinstance(ams, dict) else []
+    for unit in units if isinstance(units, list) else []:
+        uid = _int(unit.get("id"))
+        for tray in unit.get("tray", []) or []:
+            tid, color = _int(tray.get("id")), _tray_color(tray)
+            if uid is not None and tid is not None and color:
+                slots[uid * 4 + tid] = color
+    tray_now = _int(ams.get("tray_now")) if isinstance(ams, dict) else None
+    # Bobine externe : affichée seulement quand c'est elle qui imprime.
+    if tray_now == EXTERNAL_SPOOL and isinstance(vt_tray, dict) and (color := _tray_color(vt_tray)):
+        slots[EXTERNAL_SPOOL] = color
+
+    ordered = sorted(slots)
+    result: dict = {"colors": [slots[i] for i in ordered]}
+    if tray_now in slots:
+        result["active"] = ordered.index(tray_now)
     return result
 
 
