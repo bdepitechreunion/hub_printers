@@ -16,5 +16,5 @@ export function useAuth() {
     setMe(null);
   }, []);
 
-  return { me, setMe, loading, logout };
+  return { me, loading, logout };
 }

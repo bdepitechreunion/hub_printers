@@ -101,15 +101,6 @@ export async function loginWithGitHub() {
   return {}; // le navigateur part sur github.com
 }
 
-// Comptes créés avant GitHub (email + mot de passe) : connexion seulement,
-// plus d'inscription par ce moyen.
-export async function loginWithPassword(login, password) {
-  if (!isEpitechEmail(login.trim())) return { error: 'Utilise ton adresse @epitech.eu' };
-  const { data, error } = await supabase.auth.signInWithPassword({ email: login.trim(), password });
-  if (error) return { error: 'Email ou mot de passe incorrect' };
-  return { user: await resolveUser(data.user) };
-}
-
 // ── Logout ─────────────────────────────────────────────────────────────────
 
 export async function logoutUser() {

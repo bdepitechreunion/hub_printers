@@ -56,7 +56,7 @@ function applyPrinterCommand(telemetryMap, printerId, cmd) {
 export default function App() {
   const display = DISPLAY;
   const { pathname, navigate } = useRoute();
-  const { me, setMe, loading: authLoading, logout } = useAuth();
+  const { me, loading: authLoading, logout } = useAuth();
   const {
     reservations, setReservations, loading: loadingReservations, wsStatus, reload: reloadReservations,
   } = useReservations({ pollMs: IS_KIOSK ? 15_000 : null });
@@ -264,7 +264,7 @@ export default function App() {
   if (!me && !isPublicCameraRoute) {
     return (
       <>
-        <LoginScreen dark={display.dark} onLogin={setMe} />
+        <LoginScreen dark={display.dark} />
       </>
     );
   }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { loginWithGitHub, loginWithPassword, takeAuthRedirectError } from '../../api/auth.js';
+import { loginWithGitHub, takeAuthRedirectError } from '../../api/auth.js';
 import { Btn } from '../../components/Button.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { theme } from '../../lib/theme.js';
@@ -41,36 +41,8 @@ function AuthBrand({ sub }) {
   );
 }
 
-function AuthField({ label, type = 'text', value, onChange, placeholder, error, autoFocus, dark }) {
-  const fg = theme(dark).fg;
-  const sub = theme(dark).sub;
-  const border = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
-  const fieldBg = dark ? 'rgba(255,255,255,0.04)' : '#f5f5f7';
-  return (
-    <div>
-      <label style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: sub, display: 'block', marginBottom: 6 }}>
-        {label}
-      </label>
-      <input
-        type={type}
-        autoFocus={autoFocus}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        style={{
-          width: '100%', height: 42, padding: '0 14px',
-          borderRadius: 10, border: `0.5px solid ${error ? 'oklch(0.6 0.18 25)' : border}`,
-          background: fieldBg, color: fg,
-          fontSize: 14, outline: 'none', boxSizing: 'border-box',
-        }}
-      />
-    </div>
-  );
-}
-
 // ── LoginScreen ────────────────────────────────────────────────────────────
-// Connexion GitHub (comptes @epitech.eu uniquement, vérifié côté Supabase).
-// Le formulaire mot de passe reste pour les comptes créés avant GitHub.
+// Connexion GitHub uniquement (comptes @epitech.eu, vérifié côté Supabase).
 
 function GitHubMark({ size = 18, color = 'currentColor' }) {
   return (
@@ -80,16 +52,12 @@ function GitHubMark({ size = 18, color = 'currentColor' }) {
   );
 }
 
-export function LoginScreen({ onLogin, dark }) {
+export function LoginScreen({ dark }) {
   const [error, setError] = React.useState(() => takeAuthRedirectError() || '');
   const [loading, setLoading] = React.useState(false);
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [login, setLogin] = React.useState('');
-  const [password, setPassword] = React.useState('');
 
   const fg = theme(dark).fg;
   const sub = theme(dark).sub;
-  const border = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
 
   const handleGitHub = async () => {
     setError('');
@@ -97,15 +65,6 @@ export function LoginScreen({ onLogin, dark }) {
     const result = await loginWithGitHub();
     if (result.error) { setError(result.error); setLoading(false); }
     // sinon : redirection vers GitHub, on garde l'état « chargement »
-  };
-
-  const handlePassword = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    const result = await loginWithPassword(login, password);
-    setLoading(false);
-    if (result.error) { setError(result.error); return; }
-    onLogin(result.user);
   };
 
   return (
@@ -121,32 +80,10 @@ export function LoginScreen({ onLogin, dark }) {
 
       <Btn variant="primary" size="lg" full onClick={handleGitHub} disabled={loading}>
         <GitHubMark />
-        {loading && !showPassword ? 'Redirection vers GitHub…' : 'Continuer avec GitHub'}
+        {loading ? 'Redirection vers GitHub…' : 'Continuer avec GitHub'}
       </Btn>
 
       {error && <div style={{ fontSize: 12.5, color: 'oklch(0.55 0.18 25)', marginTop: 12, lineHeight: 1.45 }}>{error}</div>}
-
-      <div style={{ marginTop: 20, paddingTop: 20, borderTop: `0.5px solid ${border}` }}>
-        {showPassword ? (
-          <form onSubmit={handlePassword} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <AuthField label="Login Epitech" value={login} onChange={e => { setLogin(e.target.value); setError(''); }}
-              placeholder="prenom.nom@epitech.eu" error={!!error} autoFocus dark={dark} />
-            <AuthField label="Mot de passe" type="password" value={password} onChange={e => { setPassword(e.target.value); setError(''); }}
-              placeholder="••••••••" error={!!error} dark={dark} />
-            <Btn variant="secondary" size="md" full disabled={loading}>
-              {loading ? 'Vérification…' : 'Se connecter avec le mot de passe'}
-            </Btn>
-          </form>
-        ) : (
-          <div style={{ textAlign: 'center', fontSize: 13, color: sub }}>
-            Compte créé avant GitHub ?{' '}
-            <button onClick={() => { setShowPassword(true); setError(''); }}
-              style={{ background: 'none', border: 'none', color: fg, fontWeight: 600, cursor: 'pointer', fontSize: 13, padding: 0 }}>
-              Connexion par mot de passe
-            </button>
-          </div>
-        )}
-      </div>
     </AuthCard>
   );
 }

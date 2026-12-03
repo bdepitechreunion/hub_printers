@@ -67,9 +67,8 @@ Mise en place, une seule fois :
 4. **Supabase** → Authentication → Auth Hooks → **Before User Created** →
    type *Postgres* → `public.hook_before_user_created` (après avoir exécuté `schema.sql`).
 
-Les comptes créés avant (email + mot de passe) peuvent toujours se connecter par
-mot de passe ; si leur email principal GitHub est le même, Supabase relie
-automatiquement le compte GitHub au compte existant.
+Il n'y a pas d'autre moyen de connexion : on peut désactiver le provider
+**Email** dans Supabase (Authentication → Sign In / Providers).
 
 ### Ajouter / modifier une imprimante
 
