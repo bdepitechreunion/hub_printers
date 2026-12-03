@@ -2,6 +2,7 @@
 import React from 'react';
 import { addReservation, deleteReservation } from './api/reservations.js';
 import { DISPLAY, IS_KIOSK, RESERVATION_LIMIT_24H, ROUTES } from './config.js';
+import { BDE_IDENTITY, isBdeReservation } from './lib/bde.js';
 import { PRINTERS, printerById } from './lib/printers.js';
 import {
   buildLivePrintSlots, buildMaintenanceSlots, computePrinterStatus, findActiveReservation,
@@ -12,6 +13,7 @@ import { useAuth } from './hooks/useAuth.js';
 import { applyColorScheme, useColorScheme } from './hooks/useColorScheme.js';
 import { useMaintenance } from './hooks/useMaintenance.js';
 import { useCameraTelemetry, usePrinterTelemetry } from './hooks/usePrinterTelemetry.js';
+import { unsubscribeThisDevice, usePushNotifications } from './hooks/usePushNotifications.js';
 import { useReservationReminders } from './hooks/useReservationReminders.js';
 import { useReservations } from './hooks/useReservations.js';
 import { useRoute } from './hooks/useRoute.js';
@@ -97,6 +99,7 @@ export default function App() {
   ].sort((a, b) => a.startMin - b.startMin);
 
   useReservationReminders(me, reservations);
+  const push = usePushNotifications(me);
 
   // Toast in-app si un de mes créneaux commence dans les 30 min (au login).
   React.useEffect(() => {
@@ -118,7 +121,7 @@ export default function App() {
   }, [me]);
 
   const myReservationCount24h = me
-    ? reservations.filter(r => r.login === me.login && r.startMin + r.durationMin > 0 && r.startMin < 24 * 60).length
+    ? reservations.filter(r => r.login === me.login && !isBdeReservation(r) && r.startMin + r.durationMin > 0 && r.startMin < 24 * 60).length
     : 0;
 
   // Insertion optimiste + rollback en cas d'échec. Retourne true si enregistré.
@@ -130,13 +133,17 @@ export default function App() {
   };
 
   const handleLogout = async () => {
+    // Cet appareil ne doit plus recevoir les notifications de ce compte.
+    await unsubscribeThisDevice();
     await logout();
     setAdminPanelOpen(false);
   };
 
-  const handleReserve = async ({ printerId, startMin, durationMin, project }) => {
+  // asBde : réservation au nom du BDE (admin uniquement), hors quota personnel.
+  const handleReserve = async ({ printerId, startMin, durationMin, project, asBde = false }) => {
     setReserveModalOpen(false);
-    if (myReservationCount24h >= RESERVATION_LIMIT_24H) {
+    const bde = asBde && me.isAdmin;
+    if (!bde && myReservationCount24h >= RESERVATION_LIMIT_24H) {
       setNotif(LIMIT_REACHED_NOTIF);
       return;
     }
@@ -144,7 +151,7 @@ export default function App() {
     const ok = await insertReservation({
       id: `res-${Date.now()}`,
       printerId, login: me.login,
-      firstName: me.firstName, lastName: me.lastName,
+      ...(bde ? BDE_IDENTITY : { firstName: me.firstName, lastName: me.lastName }),
       startMin, durationMin, project,
     });
     if (!ok) {
@@ -152,7 +159,7 @@ export default function App() {
       return;
     }
     setNotif({
-      title: 'Réservation confirmée',
+      title: bde ? 'Réservation BDE confirmée' : 'Réservation confirmée',
       message: `${printerById(printerId).name} · ${fmtTime(startMin)}–${fmtTime(startMin + durationMin)} (${fmtDuration(durationMin)})`,
       icon: 'check', tone: 'success',
     });
@@ -173,10 +180,12 @@ export default function App() {
     });
   };
 
-  // Affecte l'impression en cours (sans réservation) au compte de l'utilisateur.
-  const handleClaimRunningPrint = async (printerId) => {
+  // Affecte l'impression en cours (sans réservation) au compte de l'utilisateur,
+  // ou au BDE quand un admin le choisit.
+  const handleClaimRunningPrint = async (printerId, asBde = false) => {
     if (!me) return;
-    if (myReservationCount24h >= RESERVATION_LIMIT_24H) {
+    const bde = asBde && me.isAdmin;
+    if (!bde && myReservationCount24h >= RESERVATION_LIMIT_24H) {
       setNotif(LIMIT_REACHED_NOTIF);
       return;
     }
@@ -210,8 +219,7 @@ export default function App() {
       id: `res-live-${Date.now()}`,
       printerId,
       login: me.login,
-      firstName: me.firstName,
-      lastName: me.lastName,
+      ...(bde ? BDE_IDENTITY : { firstName: me.firstName, lastName: me.lastName }),
       startMin,
       durationMin,
       project: tel.current_file || 'Impression en cours',
@@ -225,7 +233,7 @@ export default function App() {
       return;
     }
     setNotif({
-      title: 'Impression affectée',
+      title: bde ? 'Impression affectée au BDE' : 'Impression affectée',
       message: `${printerById(printerId).name} · ${fmtTime(startMin)}–${fmtTime(startMin + durationMin)} (${fmtDuration(durationMin)})`,
       icon: 'check', tone: 'success',
     });
@@ -307,6 +315,7 @@ export default function App() {
         themePref={themePref}
         onThemeChange={setThemePref}
         wsStatus={wsStatus}
+        push={push}
       />
 
       <main className="page">
@@ -378,9 +387,12 @@ export default function App() {
             slotSize={display.slotSize}
             reservationCount24h={myReservationCount24h}
             reservationLimit={RESERVATION_LIMIT_24H}
+            canBookAsBde={!!me.isAdmin}
           />
 
           <MyReservationsPanel
+            push={push}
+            onOpenInstall={() => setInstallOpen(true)}
             open={myResOpen}
             onClose={() => setMyResOpen(false)}
             reservations={reservations}

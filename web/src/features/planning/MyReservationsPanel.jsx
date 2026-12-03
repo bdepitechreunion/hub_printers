@@ -4,9 +4,10 @@ import { Btn } from '../../components/Button.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Overlay, SectionHead } from '../../components/Overlay.jsx';
+import { PushToggle } from '../../components/PushToggle.jsx';
 import './planning.css';
 
-export function MyReservationsPanel({ open, onClose, reservations, me, onCancel }) {
+export function MyReservationsPanel({ open, onClose, reservations, me, onCancel, push, onOpenInstall }) {
   if (!open) return null;
 
   const mine = reservations.filter(r => r.login === me.login);
@@ -21,6 +22,10 @@ export function MyReservationsPanel({ open, onClose, reservations, me, onCancel 
       title="Mes réservations"
       subtitle={`${upcoming.length} à venir · ${past.length} dans l'historique`}
     >
+      {push && push.status !== 'unsupported' && (
+        <div className="push-card"><PushToggle push={push} onInstall={onOpenInstall} /></div>
+      )}
+
       <section>
         <SectionHead title="À venir" count={upcoming.length} />
         <div className="list">

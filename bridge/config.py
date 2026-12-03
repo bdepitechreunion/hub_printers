@@ -16,6 +16,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = REPO_ROOT / ".env"
 PRINTERS_FILE = REPO_ROOT / "printers.json"
 
+# Compte admin : identique à qp_is_admin() (supabase/schema.sql) et web/src/api/auth.js.
+ADMIN_LOGIN = "aurelien.loyer@epitech.eu"
+
 
 class ConfigError(Exception):
     pass
@@ -39,6 +42,8 @@ class Settings:
     thumbnails_enabled: bool
     log_file: Path | None
     printers: tuple[PrinterConfig, ...]
+    vapid_private_key: str = ""
+    vapid_subject: str = ""
 
 
 def load_dotenv(path: Path = ENV_FILE) -> None:
@@ -108,4 +113,6 @@ def load_settings(*, require_supabase: bool = True) -> Settings:
         thumbnails_enabled=_env_bool("BRIDGE_THUMBNAILS", True),
         log_file=(REPO_ROOT / log_file) if log_file and not os.path.isabs(log_file) else (Path(log_file) if log_file else None),
         printers=tuple(printers),
+        vapid_private_key="" if _is_placeholder(os.environ.get("VAPID_PRIVATE_KEY", "")) else os.environ["VAPID_PRIVATE_KEY"].strip(),
+        vapid_subject="" if _is_placeholder(os.environ.get("VAPID_SUBJECT", "")) else os.environ["VAPID_SUBJECT"].strip(),
     )

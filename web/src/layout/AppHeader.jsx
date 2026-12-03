@@ -3,6 +3,7 @@ import { Avatar } from '../components/Avatar.jsx';
 import { Btn } from '../components/Button.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { LiveStatus } from '../components/LiveStatus.jsx';
+import { PushToggle } from '../components/PushToggle.jsx';
 import { isStandalone } from '../hooks/useInstallPrompt.js';
 import './shell.css';
 
@@ -55,7 +56,7 @@ export function ViewSwitch({ activeView, onNavigate }) {
 export function AppHeader({
   me, activeView, searchQuery, onSearchChange, myUpcomingCount = 0,
   onOpenStats, onOpenMyReservations, onNavigate, onOpenAdmin, onReserve, onLogout, onOpenInstall,
-  themePref, onThemeChange, wsStatus,
+  themePref, onThemeChange, wsStatus, push,
 }) {
   return (
     <header className="header">
@@ -95,6 +96,7 @@ export function AppHeader({
             onOpenAdmin={onOpenAdmin}
             themePref={themePref}
             onThemeChange={onThemeChange}
+            push={push}
           />
         </div>
       ) : (
@@ -110,7 +112,7 @@ const THEMES = [
   { id: 'dark', label: 'Sombre', icon: 'moon' },
 ];
 
-function AccountMenu({ me, onLogout, onOpenInstall, onOpenAdmin, themePref, onThemeChange }) {
+function AccountMenu({ me, onLogout, onOpenInstall, onOpenAdmin, themePref, onThemeChange, push }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef(null);
 
@@ -153,6 +155,12 @@ function AccountMenu({ me, onLogout, onOpenInstall, onOpenAdmin, themePref, onTh
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+
+          {push && (
+            <div className="menu__group">
+              <PushToggle push={push} onInstall={run(onOpenInstall)} />
             </div>
           )}
 

@@ -1,5 +1,6 @@
 import { NOW_FIXED, fmtDuration, fmtTime, getNextSlotOffset } from '../../lib/time.js';
 import { Icon } from '../../components/Icon.jsx';
+import { isBdeReservation } from '../../lib/bde.js';
 
 /**
  * Frise verticale des prochaines heures (0 = maintenant, en haut).
@@ -118,6 +119,8 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
   ].filter(Boolean).join(' ');
 
   const name = isMaintenance ? 'Maintenance' : `${r.firstName} ${r.lastName}`;
+  // Une réservation BDE faite par l'admin reste affichée « BDE EPITECH », pas « Toi ».
+  const label = isMine && !isBdeReservation(r) ? 'Toi' : name;
   const range = `${fmtTime(r.startMin)} - ${fmtTime(r.startMin + r.durationMin)}`;
 
   return (
@@ -129,12 +132,12 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
     >
       {compact ? (
         <span className="rblock__name">
-          {isMine ? 'Toi' : name} · <span className="tnum">{range}</span>
+          {label} · <span className="tnum">{range}</span>
         </span>
       ) : (
         <>
           <div className="rblock__top">
-            <span className="rblock__name">{isMine ? `${name} (toi)` : name}</span>
+            <span className="rblock__name">{label === 'Toi' ? `${name} (toi)` : name}</span>
             <span className="rblock__dur">{fmtDuration(r.durationMin)}</span>
           </div>
           <div className="rblock__time">

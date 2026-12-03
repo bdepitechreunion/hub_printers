@@ -9,11 +9,12 @@ import './planning.css';
 
 const DURATION_OPTIONS = [30, 60, 90, 120, 180, 240, 360, 480];
 
-export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defaultStartMin = null, reservations, slotSize, reservationCount24h = 0, reservationLimit = 5 }) {
+export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defaultStartMin = null, reservations, slotSize, reservationCount24h = 0, reservationLimit = 5, canBookAsBde = false }) {
   const [printerId, setPrinterId] = React.useState(defaultPrinterId || PRINTERS[0].id);
   const [durationMin, setDurationMin] = React.useState(60);
   const [project, setProject] = React.useState('');
   const [chosenStart, setChosenStart] = React.useState(null);
+  const [asBde, setAsBde] = React.useState(false);
   // Lu à l'ouverture seulement : le realtime ne doit pas réinitialiser le formulaire.
   const reservationsRef = React.useRef(reservations);
   reservationsRef.current = reservations;
@@ -23,6 +24,7 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defau
     const pid = defaultPrinterId || PRINTERS[0].id;
     setPrinterId(pid);
     setProject('');
+    setAsBde(false);
     if (defaultStartMin == null) {
       setChosenStart(null);
       setDurationMin(60);
@@ -67,7 +69,8 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defau
     candidates.unshift(chosenStart);
   }
   const startMin = chosenStart != null && candidates.includes(chosenStart) ? chosenStart : candidates[0];
-  const limitReached = reservationCount24h >= reservationLimit;
+  // Les réservations au nom du BDE ne comptent pas dans le quota personnel.
+  const limitReached = !asBde && reservationCount24h >= reservationLimit;
   const slotCount = Math.ceil(durationMin / slotSize);
 
   return (
@@ -80,7 +83,7 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defau
       footer={
         <>
           <span className={`quota${limitReached ? ' quota--full' : ''}`}>
-            {reservationCount24h}/{reservationLimit} réservations sur 24h
+            {asBde ? 'Réservation BDE, hors quota' : `${reservationCount24h}/${reservationLimit} réservations sur 24h`}
           </span>
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn variant="ghost" onClick={onClose}>Annuler</Btn>
@@ -88,7 +91,7 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defau
               variant="primary"
               icon="check"
               disabled={limitReached}
-              onClick={() => onConfirm({ printerId, startMin, durationMin, project: project || 'Impression' })}
+              onClick={() => onConfirm({ printerId, startMin, durationMin, project: project || 'Impression', asBde: canBookAsBde && asBde })}
             >
               Confirmer {fmtTime(startMin)}
             </Btn>
@@ -96,6 +99,21 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defau
         </>
       }
     >
+      {canBookAsBde && (
+        <section>
+          <SectionHead title="Réserver au nom de" />
+          <div className="segmented reserve-as" role="radiogroup" aria-label="Réserver au nom de">
+            <button type="button" role="radio" className="segmented__btn" aria-checked={!asBde} aria-selected={!asBde} onClick={() => setAsBde(false)}>
+              <Icon name="user" size={14} />Moi
+            </button>
+            <button type="button" role="radio" className="segmented__btn" aria-checked={asBde} aria-selected={asBde} onClick={() => setAsBde(true)}>
+              <Icon name="printer" size={14} />BDE EPITECH
+            </button>
+          </div>
+          {asBde && <div className="subtle" style={{ fontSize: 'var(--fs-xs)', marginTop: 6 }}>Affichée « BDE EPITECH » dans le planning, hors quota personnel.</div>}
+        </section>
+      )}
+
       <section>
         <SectionHead title="Imprimante" />
         <div className="choice-grid choice-grid--printers" role="radiogroup" aria-label="Imprimante">

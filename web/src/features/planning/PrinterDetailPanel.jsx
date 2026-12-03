@@ -179,7 +179,10 @@ export function PrinterDetailPanel({ open, printerId, onClose, reservations, me,
             {currentJobIsUnassigned && me && (isPrinting || isPaused) && !isMaint && !isError && !isOffline && onClaimRunningPrint && (
               <div className="current-job__claim">
                 <span>Lancée depuis Bambu Studio, pas encore affectée. C'est la tienne ?</span>
-                <Btn variant="primary" size="sm" onClick={() => onClaimRunningPrint(printerId)}>M'affecter</Btn>
+                <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                  {me.isAdmin && <Btn variant="secondary" size="sm" onClick={() => onClaimRunningPrint(printerId, true)}>Au BDE</Btn>}
+                  <Btn variant="primary" size="sm" onClick={() => onClaimRunningPrint(printerId)}>M'affecter</Btn>
+                </span>
               </div>
             )}
           </div>

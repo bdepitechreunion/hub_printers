@@ -55,6 +55,11 @@ def _print_data(p: bl.Printer) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def raw_gcode_state(p: bl.Printer) -> str:
+    """État brut du firmware (ex. 'FINISH', 'FAILED') : distingue une fin d'une annulation."""
+    return str(_print_data(p).get("gcode_state") or "").upper()
+
+
 def get_state(p: bl.Printer) -> str:
     """'idle' | 'printing' | 'paused' | 'error' | 'connecting' (MQTT pas prêt) | 'offline'."""
     if not p.mqtt_client_ready():

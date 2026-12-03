@@ -155,6 +155,37 @@ create policy "insert printer commands" on qp_printer_commands for insert to aut
   with check (qp_is_admin() and command in ('stop', 'pause', 'resume') and status = 'pending');
 -- Lecture/mise à jour réservées à la clé secrète du bridge (rôle service_role) - pas de policy select/update publique
 
+-- ── Notifications push (abonnements Web Push de la PWA) ─────────────────────
+-- Un abonnement par appareil (endpoint). Le bridge les lit avec la clé secrète
+-- et envoie les notifications (début, fin, échec d'impression, rappel de créneau).
+
+create table if not exists qp_push_subscriptions (
+  endpoint     text primary key,
+  login        text not null,
+  p256dh       text not null,
+  auth         text not null,
+  user_agent   text,
+  created_at   timestamptz default now(),
+  updated_at   timestamptz default now()
+);
+
+alter table qp_push_subscriptions enable row level security;
+
+drop policy if exists "read own push"   on qp_push_subscriptions;
+drop policy if exists "insert own push" on qp_push_subscriptions;
+drop policy if exists "update own push" on qp_push_subscriptions;
+drop policy if exists "delete own push" on qp_push_subscriptions;
+
+-- Chacun ne voit et ne gère que les abonnements de son compte.
+create policy "read own push"   on qp_push_subscriptions for select to authenticated
+  using (lower(login) = qp_current_email());
+create policy "insert own push" on qp_push_subscriptions for insert to authenticated
+  with check (lower(login) = qp_current_email());
+create policy "update own push" on qp_push_subscriptions for update to authenticated
+  using (lower(login) = qp_current_email()) with check (lower(login) = qp_current_email());
+create policy "delete own push" on qp_push_subscriptions for delete to authenticated
+  using (lower(login) = qp_current_email());
+
 -- ── Storage - snapshots caméra + miniatures d'impression ──────────────────────
 
 insert into storage.buckets (id, name, public)

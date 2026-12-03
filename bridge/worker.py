@@ -21,6 +21,7 @@ import bambulabs_api as bl
 import printer_reader as reader
 from config import PrinterConfig, Settings
 from discovery import PrinterDiscovery
+from notifier import Notifier
 from supabase_api import OFFLINE_TELEMETRY, SupabaseAPI
 
 log = logging.getLogger("bridge.worker")
@@ -44,8 +45,10 @@ def is_reachable(ip: str, port: int = MQTT_PORT, timeout: float = 3.0) -> bool:
 
 
 class PrinterWorker:
-    def __init__(self, cfg: PrinterConfig, settings: Settings, api: SupabaseAPI, discovery: PrinterDiscovery):
+    def __init__(self, cfg: PrinterConfig, settings: Settings, api: SupabaseAPI, discovery: PrinterDiscovery,
+                 notifier: Notifier | None = None):
         self.cfg = cfg
+        self.notifier = notifier
         self.settings = settings
         self.api = api
         self.discovery = discovery
@@ -118,6 +121,7 @@ class PrinterWorker:
                 return None  # laisser le temps au premier message MQTT
 
             data = reader.read_telemetry(self._printer)
+            raw_state = reader.raw_gcode_state(self._printer)
             mqtt_connected = self._printer.mqtt_client_connected()
 
         if data["state"] == "connecting":
@@ -145,6 +149,8 @@ class PrinterWorker:
         self._offline_pushed_at = None
         ok = self.api.upsert_telemetry(self.cfg.id, data)
         self._log_summary(data, ok)
+        if self.notifier:
+            self.notifier.observe(self.cfg, data, raw_state)
         return data
 
     def _attach_media(self, data: dict, ip: str) -> None:

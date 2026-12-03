@@ -21,6 +21,7 @@ import time
 
 from config import ConfigError, Settings, load_settings
 from discovery import PrinterDiscovery
+from notifier import Notifier
 from supabase_api import SupabaseAPI
 from worker import PrinterWorker
 
@@ -129,7 +130,10 @@ def main(argv: list[str] | None = None) -> int:
     log.info("Découverte des imprimantes…")
     wait_for_discovery(discovery, settings, DISCOVERY_WARMUP_SEC)
 
-    workers = [PrinterWorker(p, settings, api, discovery) for p in settings.printers]
+    notifier = Notifier(api, settings.vapid_private_key, settings.vapid_subject, dry_run=args.dry_run)
+    log.info(notifier.describe())
+
+    workers = [PrinterWorker(p, settings, api, discovery, notifier) for p in settings.printers]
     workers_by_serial.update({w.cfg.serial: w for w in workers})
 
     if args.once:
@@ -144,12 +148,15 @@ def main(argv: list[str] | None = None) -> int:
     for w in workers:
         w.start()
     by_id = {w.cfg.id: w for w in workers}
+    printers_by_id = {p.id: p for p in settings.printers}
     while not stop.wait(settings.poll_seconds):
         execute_commands(api, by_id)
+        notifier.check_reminders(printers_by_id)
 
     log.info("Arrêt du bridge…")
     for w in workers:
         w.stop()
+    notifier.shutdown()
     discovery.stop()
     return 0
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import requests
 
@@ -119,3 +119,51 @@ class SupabaseAPI:
             )
         except requests.RequestException as e:
             log.warning("commande %s : statut non mis à jour (%s)", command_id, e)
+
+    # ── Notifications push ────────────────────────────────────────────────
+
+    def _get(self, table: str, params: dict) -> list[dict]:
+        if self.dry_run and table != "qp_reservations":
+            return []
+        try:
+            r = self.session.get(f"{self.url}/rest/v1/{table}", params=params, timeout=5)
+            return r.json() if r.ok else []
+        except (requests.RequestException, ValueError):
+            return []
+
+    def reservation_owner(self, printer_id: str) -> str | None:
+        """Login de la réservation en cours sur l'imprimante (ou terminée il y a moins de 30 min)."""
+        now = datetime.now(UTC)
+        rows = self._get("qp_reservations", {
+            "select": "login,start_at",
+            "printer_id": f"eq.{printer_id}",
+            "start_at": f"lte.{(now + timedelta(minutes=5)).isoformat()}",
+            "end_at": f"gte.{(now - timedelta(minutes=30)).isoformat()}",
+            "order": "start_at.desc",
+            "limit": "1",
+        })
+        return rows[0]["login"] if rows else None
+
+    def reservations_starting(self, start_from: datetime, start_to: datetime) -> list[dict]:
+        return self._get("qp_reservations", {
+            "select": "id,printer_id,login,project,start_at",
+            "and": f"(start_at.gt.{start_from.isoformat()},start_at.lte.{start_to.isoformat()})",
+        })
+
+    def push_subscriptions(self, logins: list[str]) -> list[dict]:
+        if not logins:
+            return []
+        quoted = ",".join(f'"{login}"' for login in logins)
+        return self._get("qp_push_subscriptions", {
+            "select": "endpoint,p256dh,auth,login",
+            "login": f"in.({quoted})",
+        })
+
+    def delete_push_subscription(self, endpoint: str) -> None:
+        if self.dry_run:
+            return
+        try:
+            self.session.delete(f"{self.url}/rest/v1/qp_push_subscriptions",
+                                params={"endpoint": f"eq.{endpoint}"}, timeout=5)
+        except requests.RequestException as e:
+            log.warning("abonnement push non supprimé : %s", e)

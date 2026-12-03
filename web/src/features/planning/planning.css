@@ -282,3 +282,6 @@
 .slot-option__rel { color: var(--warning); font-weight: 600; margin-left: 6px; }
 .quota { font-size: var(--fs-xs); color: var(--fg-muted); }
 .quota--full { color: var(--danger); font-weight: 600; }
+
+.reserve-as { width: 100%; }
+.reserve-as .segmented__btn { flex: 1; height: 34px; }
