@@ -61,7 +61,7 @@ export function AdminPanel({ dark, reservations, onReservationDeleted, onDeleteA
         </div>
         <div style={{ flex: 1 }} />
         <button
-          onClick={() => window.open(window.location.origin + '?kiosk=1', '_blank')}
+          onClick={() => window.open(window.location.origin + '/kiosk', '_blank')}
           style={{
             display: 'flex', alignItems: 'center', gap: 7,
             padding: '0 14px', height: 34, borderRadius: 9,

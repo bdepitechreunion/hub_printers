@@ -40,6 +40,19 @@ CANCEL_CODES = {
 }
 
 CAMERA_MAX_WIDTH = 960
+NO_CHAMBER_SENSOR_MAX = 5.0
+
+# print.spd_lvl du MQTT Bambu
+SPEED_LEVELS = {1: "Silencieux", 2: "Standard", 3: "Sport", 4: "Ludicrous"}
+
+
+def _print_data(p: bl.Printer) -> dict:
+    """Bloc « print » brut du dernier message MQTT ({} si indisponible)."""
+    try:
+        data = p.mqtt_client._data.get("print", {})
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def get_state(p: bl.Printer) -> str:
@@ -115,7 +128,7 @@ def get_ams_data(p: bl.Printer) -> dict | None:
     result: dict = {"colors": [tray_colors[i] for i in ordered]}
     if ordered:
         try:
-            tray_now = _int(p.mqtt_client._data.get("print", {}).get("ams", {}).get("tray_now"))
+            tray_now = _int(_print_data(p).get("ams", {}).get("tray_now"))
             if tray_now in tray_colors:
                 result["active"] = ordered.index(tray_now)
         except Exception:
@@ -148,6 +161,9 @@ def read_telemetry(p: bl.Printer) -> dict:
             value = _int(_try(p, method))
             if value is not None:
                 data[key] = value
+        speed = SPEED_LEVELS.get(_int(_print_data(p).get("spd_lvl")))
+        if speed:
+            data["speed_level"] = speed
         data["error_code"] = None  # efface un code résiduel tant que ça imprime
 
     # Températures : toujours lues (la buse refroidit après impression).
@@ -155,6 +171,9 @@ def read_telemetry(p: bl.Printer) -> dict:
                         ("bed_temp", "get_bed_temperature"),
                         ("chamber_temp", "get_chamber_temperature")):
         value = _temp(p, method)
+        # Les A1 n'ont pas de capteur de caisson et renvoient une valeur fictive (5 °C).
+        if key == "chamber_temp" and value is not None and value <= NO_CHAMBER_SENSOR_MAX:
+            value = None
         if value is not None:
             data[key] = value
 
@@ -196,25 +215,65 @@ def get_camera_jpeg(p: bl.Printer) -> bytes | None:
     return buf.getvalue()
 
 
-def _thumbnail_size(name: str) -> int:
-    m = re.search(r"(\d+)x\d+", name)
-    return int(m.group(1)) if m else 0
+def current_plate(p: bl.Printer) -> int | None:
+    """Numéro du plateau imprimé (« Metadata/plate_2.gcode » → 2), si connu."""
+    m = re.search(r"plate_(\d+)\.gcode", str(_print_data(p).get("gcode_file", "")))
+    return int(m.group(1)) if m else None
 
 
-def get_thumbnail_ftps(ip: str, access_code: str, gcode_file: str) -> bytes | None:
+def _pick_thumbnail(names: list[str], plate: int | None) -> str | None:
+    """Aperçu du plateau imprimé dans un .3mf Bambu Studio (Metadata/plate_N.png)."""
+    wanted = [f"Metadata/plate_{plate}.png"] if plate else []
+    wanted.append("Metadata/plate_1.png")
+    for name in wanted:
+        if name in names:
+            return name
+    others = [n for n in names if n.lower().endswith(".png") and ("plate_" in n or "thumbnail" in n.lower())
+              and "small" not in n and "no_light" not in n]
+    return sorted(others)[0] if others else None
+
+
+class _ImplicitFTPS(ftplib.FTP_TLS):
+    """FTPS implicite (TLS dès la connexion, port 990) comme l'attendent les Bambu.
+
+    ftplib ne gère que le FTPS explicite (AUTH TLS) : sans ça la connexion reste
+    bloquée jusqu'au timeout. Le canal de données doit réutiliser la session TLS.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._sock = None
+
+    @property
+    def sock(self):
+        return self._sock
+
+    @sock.setter
+    def sock(self, value):
+        if value is not None and not isinstance(value, ssl.SSLSocket):
+            value = self.context.wrap_socket(value)
+        self._sock = value
+
+    def ntransfercmd(self, cmd, rest=None):
+        conn, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
+        if self._prot_p:
+            conn = self.context.wrap_socket(conn, session=self.sock.session)
+        return conn, size
+
+
+def get_thumbnail_ftps(ip: str, access_code: str, gcode_file: str, plate: int | None = None) -> bytes | None:
     """Miniature PNG extraite du .3mf en cours (FTPS implicite, port 990)."""
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     buf = BytesIO()
     try:
-        ftp = ftplib.FTP_TLS(context=ctx)
-        ftp.connect(ip, 990, timeout=6)
-        ftp.auth()
+        ftp = _ImplicitFTPS(context=ctx, timeout=20)
+        ftp.connect(ip, 990)
         ftp.login("bblp", access_code)
         ftp.prot_p()
         try:
-            for path in (f"/cache/{gcode_file}", f"/timelapse/{gcode_file}"):
+            for path in (f"/{gcode_file}", f"/cache/{gcode_file}"):
                 buf.seek(0)
                 buf.truncate()
                 try:
@@ -228,7 +287,7 @@ def get_thumbnail_ftps(ip: str, access_code: str, gcode_file: str) -> bytes | No
                 ftp.quit()
             except ftplib.all_errors:
                 pass
-    except (ftplib.all_errors, OSError) as e:
+    except (*ftplib.all_errors, OSError) as e:
         log.debug("miniature %s : %s", gcode_file, e)
         return None
 
@@ -236,9 +295,9 @@ def get_thumbnail_ftps(ip: str, access_code: str, gcode_file: str) -> bytes | No
         return None
     try:
         with zipfile.ZipFile(BytesIO(buf.getvalue())) as z:
-            pngs = [n for n in z.namelist() if "thumbnail" in n.lower() and n.endswith(".png")]
-            if pngs:
-                return z.read(max(pngs, key=_thumbnail_size))
+            name = _pick_thumbnail(z.namelist(), plate)
+            if name:
+                return z.read(name)
     except zipfile.BadZipFile:
         pass
     return None

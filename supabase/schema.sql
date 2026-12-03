@@ -218,3 +218,24 @@ $$;
 
 grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
 revoke execute on function public.hook_before_user_created(jsonb) from authenticated, anon, public;
+
+-- ── Garde-fou sur auth.users (marche même sans le hook) ──────────────────────
+-- Bloque l'insertion de tout compte hors @epitech.eu : la création échoue
+-- (« Database error saving new user ») et aucune ligne ne reste dans auth.users.
+create or replace function public.qp_block_non_epitech_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if lower(coalesce(new.email, '')) not like '%@epitech.eu' then
+    raise exception 'Seules les adresses @epitech.eu sont acceptées';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists qp_block_non_epitech_user on auth.users;
+create trigger qp_block_non_epitech_user
+  before insert or update of email on auth.users
+  for each row execute function public.qp_block_non_epitech_user();
+
+-- Nettoyage : supprime les comptes hors @epitech.eu déjà créés.
+delete from auth.users where lower(coalesce(email, '')) not like '%@epitech.eu';

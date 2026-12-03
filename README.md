@@ -87,7 +87,7 @@ npm run lint
 
 - `/` : planning (connexion GitHub, `@epitech.eu` uniquement)
 - `/camera` : caméras, sans connexion
-- `/?kiosk=1` : écran d'affichage plein écran, sans connexion
+- `/kiosk` : écran d'affichage plein écran, sans connexion, avec un QR code vers le site
 
 ### Déployer sur Vercel
 
@@ -99,6 +99,18 @@ npm run lint
    (jamais la clé secrète).
 4. Une fois l'URL connue, la reporter dans Supabase (*Site URL* + *Redirect URLs*)
    et dans l'OAuth App GitHub (*Homepage URL*).
+
+### Application installable (PWA)
+
+Le site s'installe comme une app (icône sur l'écran d'accueil, plein écran) :
+bouton **« Installer l'app »** dans l'en-tête et sur l'écran de connexion, avec
+le tuto iPhone / Android / ordinateur. Fichiers : `web/public/manifest.webmanifest`,
+`web/public/sw.js` (cache de l'interface, jamais des données Supabase) et les
+icônes, régénérables avec :
+
+```bash
+bridge/.venv/bin/python web/scripts/make_icons.py
+```
 
 ### Architecture du site
 
@@ -181,6 +193,9 @@ réseau pour Python.
 - La clé secrète ne sert qu'au bridge et ne doit jamais être préfixée `VITE_`.
 - Les clés sont envoyées en `apikey`, et aussi en `Authorization: Bearer` quand
   ce sont des JWT (`eyJ…`) ; les formats `sb_publishable_` / `sb_secret_` marchent aussi.
+- Un trigger sur `auth.users` (`qp_block_non_epitech_user`, dans `schema.sql`)
+  empêche toute ligne hors `@epitech.eu` d'exister, même si le hook n'est pas activé ;
+  `schema.sql` supprime aussi les comptes hors Epitech déjà créés.
 - Inscription uniquement via GitHub, adresse `@epitech.eu` imposée par le hook
   « Before User Created » (voir « Connexion GitHub »). L'ancienne Edge Function
   OTP `bright-action` n'est plus utilisée et peut être supprimée.

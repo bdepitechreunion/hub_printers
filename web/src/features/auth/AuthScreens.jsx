@@ -1,7 +1,8 @@
 import React from 'react';
 import { loginWithGitHub, takeAuthRedirectError } from '../../api/auth.js';
 import { Btn } from '../../components/Button.jsx';
-import { Icon } from '../../components/Icon.jsx';
+import { InstallAppModal } from '../install/InstallAppModal.jsx';
+import { isStandalone } from '../../hooks/useInstallPrompt.js';
 import { theme } from '../../lib/theme.js';
 
 function AuthCard({ dark, children }) {
@@ -30,9 +31,7 @@ function AuthCard({ dark, children }) {
 function AuthBrand({ sub }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
-      <div style={{ width: 32, height: 32, borderRadius: 8, background: '#1d1d1f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="printer" size={18} color="#fff" />
-      </div>
+      <img src="/icon.svg" alt="" width={36} height={36} style={{ borderRadius: 9, display: 'block' }} />
       <div>
         <div style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.005em' }}>Tek3D</div>
         <div style={{ fontSize: 11, color: sub }}>Epitech · Planning imprimantes 3D</div>
@@ -55,6 +54,7 @@ function GitHubMark({ size = 18, color = 'currentColor' }) {
 export function LoginScreen({ dark }) {
   const [error, setError] = React.useState(() => takeAuthRedirectError() || '');
   const [loading, setLoading] = React.useState(false);
+  const [installOpen, setInstallOpen] = React.useState(false);
 
   const fg = theme(dark).fg;
   const sub = theme(dark).sub;
@@ -84,6 +84,17 @@ export function LoginScreen({ dark }) {
       </Btn>
 
       {error && <div style={{ fontSize: 12.5, color: 'oklch(0.55 0.18 25)', marginTop: 12, lineHeight: 1.45 }}>{error}</div>}
+
+      {!isStandalone() && (
+        <div style={{ marginTop: 20, paddingTop: 18, borderTop: `0.5px solid ${dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'}`, textAlign: 'center', fontSize: 13, color: sub }}>
+          Sur ton téléphone ?{' '}
+          <button onClick={() => setInstallOpen(true)}
+            style={{ background: 'none', border: 'none', color: fg, fontWeight: 600, cursor: 'pointer', fontSize: 13, padding: 0 }}>
+            Installer l'app
+          </button>
+        </div>
+      )}
+      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} dark={dark} />
     </AuthCard>
   );
 }

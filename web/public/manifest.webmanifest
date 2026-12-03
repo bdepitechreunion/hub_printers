@@ -1,0 +1,22 @@
+{
+  "name": "Tek3D - Imprimantes 3D du hub",
+  "short_name": "Tek3D",
+  "description": "Réserve les imprimantes 3D du hub Epitech Réunion et suis tes impressions en direct.",
+  "lang": "fr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Caméras", "url": "/camera", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

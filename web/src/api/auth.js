@@ -83,7 +83,7 @@ export function takeAuthRedirectError() {
   window.history.replaceState(null, '', pathname + (rest ? `?${rest}` : ''));
 
   const msg = raw.replace(/\+/g, ' ');
-  if (/epitech|domain|not allowed|403/i.test(msg)) return NOT_EPITECH_ERROR;
+  if (/epitech|domain|not allowed|403|database error saving new user/i.test(msg)) return NOT_EPITECH_ERROR;
   return `Connexion GitHub refusée : ${msg}`;
 }
 

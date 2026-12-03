@@ -3,6 +3,7 @@ import { PRINTERS } from '../../lib/printers.js';
 import { computePrinterStatus } from '../../lib/schedule.js';
 import { mergePrinterStatus } from '../../lib/telemetry.js';
 import { KioskPrinterCard } from './KioskPrinterCard.jsx';
+import { KioskQrCode } from './KioskQrCode.jsx';
 
 export function KioskView({ reservations, loading, maintenanceMap = {}, wsStatus = 'connecting', telemetryMap = {} }) {
   const [now, setNow] = React.useState(new Date());
@@ -24,23 +25,32 @@ export function KioskView({ reservations, loading, maintenanceMap = {}, wsStatus
     }}>
       {/* Header */}
       <header style={{
-        padding: '8px 28px', flexShrink: 0,
+        padding: '10px 28px', flexShrink: 0,
         background: '#0f0f0f', borderBottom: '0.5px solid rgba(255,255,255,0.06)',
         display: 'flex', alignItems: 'center',
       }}>
-        {/* WS status - gauche */}
-        <WsIndicator status={wsStatus} />
+        {/* Logo, date et statut temps réel - gauche */}
+        <div style={{ flex: '1 1 0', display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+          <img src="/icon.svg" alt="" width={44} height={44} style={{ borderRadius: 11 }} />
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>Tek3D</div>
+            <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', textTransform: 'capitalize', margin: '3px 0 6px' }}>
+              {now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </div>
+            <WsIndicator status={wsStatus} />
+          </div>
+        </div>
 
         {/* Heure - centre */}
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ flex: '0 0 auto', display: 'flex', justifyContent: 'center' }}>
           <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '0.04em', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
             {now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
           </div>
         </div>
 
-        {/* Date - droite */}
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', textTransform: 'capitalize', textAlign: 'right' }}>
-          {now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+        {/* QR code vers le site - droite */}
+        <div style={{ flex: '1 1 0', display: 'flex', justifyContent: 'flex-end' }}>
+          <KioskQrCode />
         </div>
       </header>
 
@@ -88,8 +98,8 @@ function WsIndicator({ status }) {
 
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', gap: 8,
-      padding: '6px 12px', borderRadius: 8,
+      display: 'inline-flex', alignItems: 'center', gap: 8,
+      padding: '4px 10px', borderRadius: 8,
       background: flash ? `${dot}22` : 'rgba(255,255,255,0.04)',
       border: `0.5px solid ${flash ? dot : 'rgba(255,255,255,0.08)'}`,
       transition: 'background 0.3s, border-color 0.3s',

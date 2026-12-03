@@ -131,7 +131,11 @@ class PrinterWorker:
             data = {"state": "idle"}
 
         if data["state"] in reader.PRINTING_STATES:
-            self._attach_media(data, ip)
+            try:
+                self._attach_media(data, ip)
+            except Exception:
+                # Caméra / miniature : jamais bloquant pour la télémétrie.
+                log.exception("%s : caméra/miniature en erreur", self.cfg.name)
         else:
             self._last_thumbnail_file = None
 
@@ -156,7 +160,9 @@ class PrinterWorker:
         if self.settings.thumbnails_enabled and current_file and current_file != self._last_thumbnail_file:
             # Une seule tentative par fichier : le .3mf entier est téléchargé.
             self._last_thumbnail_file = current_file
-            png = reader.get_thumbnail_ftps(ip, self.cfg.access_code, current_file)
+            with self._lock:
+                plate = reader.current_plate(self._printer) if self._printer else None
+            png = reader.get_thumbnail_ftps(ip, self.cfg.access_code, current_file, plate)
             if png and self.api.upload(f"{self.cfg.id}/thumbnail.png", png, "image/png"):
                 data["thumbnail_version"] = int(time.time())
 

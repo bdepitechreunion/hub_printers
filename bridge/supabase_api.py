@@ -16,6 +16,7 @@ CAMERA_BUCKET = "qp-cameras"
 TELEMETRY_DEFAULTS = {
     "progress": 0, "remaining_min": 0, "layer_current": 0,
     "layer_total": 0, "error_code": 0, "current_file": "",
+    "speed_level": "", "chamber_temp": None,
 }
 OFFLINE_TELEMETRY = {"state": "offline", **TELEMETRY_DEFAULTS}
 

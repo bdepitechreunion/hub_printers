@@ -1,12 +1,13 @@
 import { Avatar } from '../components/Avatar.jsx';
 import { Btn } from '../components/Button.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { isStandalone } from '../hooks/useInstallPrompt.js';
 import { theme } from '../lib/theme.js';
 
 export function AppHeader({
   me, dark, activeView, searchQuery, onSearchChange,
   stats: { printingCount, availableCount, todayCount, myUpcomingCount },
-  onOpenStats, onOpenMyReservations, onToggleView, onOpenAdmin, onReserve, onLogout,
+  onOpenStats, onOpenMyReservations, onToggleView, onOpenAdmin, onReserve, onLogout, onOpenInstall,
 }) {
   const fg = theme(dark).fg;
   const sub = theme(dark).sub;
@@ -25,13 +26,7 @@ export function AppHeader({
       display: 'flex', alignItems: 'center', gap: 16,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-        <div style={{
-          width: 28, height: 28, borderRadius: 7,
-          background: '#1d1d1f',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Icon name="printer" size={15} color="#fff" />
-        </div>
+        <img src="/icon.svg" alt="" width={30} height={30} style={{ borderRadius: 8, display: 'block' }} />
         <div>
           <div style={{ fontWeight: 600, fontSize: 14, letterSpacing: '-0.005em' }}>Tek3D</div>
           <div style={{ fontSize: 10.5, color: sub, marginTop: -1 }}>Epitech · Planning imprimantes 3D</div>
@@ -103,6 +98,10 @@ export function AppHeader({
             <Btn variant="secondary" size="sm" icon="settings" onClick={onOpenAdmin}>
               Admin
             </Btn>
+          )}
+
+          {onOpenInstall && !isStandalone() && (
+            <Btn variant="secondary" size="sm" onClick={onOpenInstall}>Installer l'app</Btn>
           )}
 
           <Btn variant="primary" size="sm" icon="plus" onClick={() => onReserve(null)}>Réserver</Btn>

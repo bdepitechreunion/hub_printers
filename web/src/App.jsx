@@ -20,6 +20,7 @@ import { NotificationToast } from './components/NotificationToast.jsx';
 import { AppHeader } from './layout/AppHeader.jsx';
 import { AdminOverlay } from './features/admin/AdminOverlay.jsx';
 import { LoginScreen } from './features/auth/AuthScreens.jsx';
+import { InstallAppModal } from './features/install/InstallAppModal.jsx';
 import { CameraView } from './features/camera/CameraView.jsx';
 import { KioskView } from './features/kiosk/KioskView.jsx';
 import { DashboardView } from './features/planning/DashboardView.jsx';
@@ -71,6 +72,7 @@ export default function App() {
   const [notif, setNotif] = React.useState(null);
   const [adminPanelOpen, setAdminPanelOpen] = React.useState(false);
   const [statsOpen, setStatsOpen] = React.useState(false);
+  const [installOpen, setInstallOpen] = React.useState(false);
   const [cameraFocusId, setCameraFocusId] = React.useState(null);
 
   // '/camera' et '/camera/' : un hébergeur statique ajoute souvent le slash final.
@@ -314,6 +316,7 @@ export default function App() {
         onOpenAdmin={() => setAdminPanelOpen(true)}
         onReserve={openReserve}
         onLogout={handleLogout}
+        onOpenInstall={() => setInstallOpen(true)}
       />
 
       <main style={{ padding: '24px 24px 80px' }}>
@@ -425,6 +428,8 @@ export default function App() {
         reservations={reservations}
         dark={display.dark}
       />
+
+      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} dark={display.dark} />
 
       <NotificationToast notif={notif} onClose={() => setNotif(null)} dark={display.dark} />
     </div>

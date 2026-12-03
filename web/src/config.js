@@ -6,10 +6,13 @@ export const RESERVATION_LIMIT_24H = 5;
 export const ROUTES = {
   home: '/',
   camera: '/camera',
+  kiosk: '/kiosk',
 };
 
-/** Mode kiosque (écran d'affichage) : `?kiosk=1`. */
-export const IS_KIOSK = new URLSearchParams(window.location.search).get('kiosk') === '1';
+/** Mode kiosque (écran d'affichage) : `/kiosk` (l'ancien `?kiosk=1` marche encore). */
+export const IS_KIOSK =
+  window.location.pathname.replace(/\/$/, '') === ROUTES.kiosk ||
+  new URLSearchParams(window.location.search).get('kiosk') === '1';
 
 /** Réglages d'affichage du planning. */
 export const DISPLAY = {
