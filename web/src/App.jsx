@@ -67,6 +67,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [reserveModalOpen, setReserveModalOpen] = React.useState(false);
   const [reserveDefaultPrinter, setReserveDefaultPrinter] = React.useState(null);
+  const [reserveDefaultStart, setReserveDefaultStart] = React.useState(null);
   const [myResOpen, setMyResOpen] = React.useState(false);
   const [detailPrinterId, setDetailPrinterId] = React.useState(null);
   const [notif, setNotif] = React.useState(null);
@@ -230,8 +231,10 @@ export default function App() {
     });
   };
 
-  const openReserve = (printerId) => {
+  // startMin : créneau cliqué sur la frise (sinon le premier créneau libre est proposé).
+  const openReserve = (printerId, startMin = null) => {
     setReserveDefaultPrinter(printerId);
+    setReserveDefaultStart(startMin);
     setReserveModalOpen(true);
   };
 
@@ -334,7 +337,7 @@ export default function App() {
             me={me}
             maintenanceMap={maintenanceMap}
             telemetryMap={telemetryMap}
-            onSlotClick={(printerId) => openReserve(printerId)}
+            onSlotClick={(printerId, startMin) => openReserve(printerId, startMin)}
             onPrinterClick={setDetailPrinterId}
             onReserveClick={openReserve}
             onCancel={handleCancel}
@@ -370,6 +373,7 @@ export default function App() {
             onClose={() => setReserveModalOpen(false)}
             onConfirm={handleReserve}
             defaultPrinterId={reserveDefaultPrinter}
+            defaultStartMin={reserveDefaultStart}
             reservations={reservationsForDisplay}
             slotSize={display.slotSize}
             reservationCount24h={myReservationCount24h}

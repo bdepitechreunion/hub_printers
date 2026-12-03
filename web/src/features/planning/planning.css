@@ -83,31 +83,56 @@
 .pcard__timeline { border-top: 1px solid var(--border); padding: var(--sp-3) 0 var(--sp-2); }
 
 /* ── Frise 24 h ──────────────────────────────────────────────────────── */
-.tl { display: flex; position: relative; padding-top: 8px; }
-.tl__ruler { width: 46px; position: relative; flex-shrink: 0; }
-.tl__hour-label {
+.tl { display: flex; position: relative; padding: 10px 0 4px; }
+.tl__ruler { width: 48px; position: relative; flex-shrink: 0; }
+.tl__label {
   position: absolute; left: 0; right: 8px; text-align: right; transform: translateY(-50%);
-  font-size: 10.5px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; font-weight: 500;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-subtle); font-variant-numeric: tabular-nums;
 }
+.tl__label--now { color: var(--now); font-weight: 700; }
 .tl__lanes { position: relative; flex: 1; margin-right: var(--sp-3); }
-.tl__line { position: absolute; left: 0; right: 0; height: 1px; background: var(--border); }
-.tl__line--slot { background: transparent; border-top: 1px dashed var(--border); opacity: 0.6; height: 0; }
-.tl__now { position: absolute; top: 0; left: -5px; right: 0; display: flex; align-items: center; z-index: 3; pointer-events: none; transform: translateY(-50%); }
+.tl__line { position: absolute; left: 0; right: 0; height: 1px; background: var(--border-strong); }
+.tl__line--half { background: var(--border); }
+.tl__elapsed {
+  position: absolute; left: 0; right: 0; top: 0;
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, transparent 4px 8px);
+  border-radius: 0 0 4px 4px; opacity: 0.8;
+}
+.tl__now { position: absolute; top: 0; left: -5px; right: 0; display: flex; align-items: center; z-index: 6; pointer-events: none; transform: translateY(-50%); }
 .tl__now-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--now); box-shadow: 0 0 0 3px color-mix(in srgb, var(--now) 22%, transparent); }
 .tl__now-line { flex: 1; height: 2px; background: var(--now); }
 
+/* Plage libre : bordure pointillée, chaque créneau de 30 min cliquable */
+.tl__free {
+  position: absolute; left: 3px; right: 3px; z-index: 1;
+  border: 1px dashed var(--border-strong); border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--st-available-dot) 4%, transparent);
+}
+.tl__free-label {
+  position: absolute; top: 5px; right: 8px; pointer-events: none;
+  font-family: var(--font-mono); font-size: 10px; color: var(--st-available);
+  transition: opacity var(--dur-fast) ease;
+}
+.tl__free:hover .tl__free-label { opacity: 0; }
 .tl__slot {
-  position: absolute; left: 0; right: 0; border: none; padding: 0 10px; background: transparent;
-  display: flex; align-items: center; justify-content: flex-start;
-  font-size: var(--fs-2xs); font-weight: 600; color: transparent; border-radius: 6px;
+  position: absolute; left: 0; right: 0; border: none; border-radius: calc(var(--r-md) - 2px);
+  display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  background: transparent; color: transparent;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
   transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.tl__slot:hover, .tl__slot:focus-visible { background: var(--accent-soft); color: var(--accent-fg); }
-.tl__slot:active { background: var(--accent-soft-strong); }
+.tl__slot:hover, .tl__slot:focus-visible { background: var(--accent); color: var(--fg-on-brand); z-index: 2; }
+.tl__slot:active { transform: scale(0.98); }
+@media (hover: none) {
+  /* Sur écran tactile : l'heure de chaque créneau reste lisible */
+  .tl__slot { color: var(--fg-subtle); font-weight: 400; }
+  .tl__slot svg { opacity: 0.5; }
+  .tl__free-label { display: none; }
+}
 
 .rblock {
   --rb: var(--fg-subtle);
-  position: absolute; left: 3px; right: 3px; min-height: 20px; z-index: 2; overflow: hidden;
+  position: absolute; left: 3px; right: 3px; min-height: 18px; z-index: 3; overflow: hidden;
   display: flex; flex-direction: column; gap: 2px; padding: 5px 8px 5px 10px;
   border-radius: 8px; border: 1px solid color-mix(in srgb, var(--rb) 25%, transparent);
   background: color-mix(in srgb, var(--rb) 10%, var(--surface));
@@ -123,7 +148,7 @@
 }
 .rblock--dim { opacity: 0.22; }
 .rblock--hit { box-shadow: 0 0 0 2px var(--accent); z-index: 4; }
-.rblock--compact { flex-direction: row; align-items: center; padding-top: 1px; padding-bottom: 1px; }
+.rblock--compact { flex-direction: row; align-items: center; padding-top: 0; padding-bottom: 0; padding-right: 30px; }
 .rblock__top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
 .rblock__name { font-size: 11px; font-weight: 600; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rblock__dur { font-size: 10px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; flex-shrink: 0; }

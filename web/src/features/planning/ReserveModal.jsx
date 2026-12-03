@@ -9,20 +9,33 @@ import './planning.css';
 
 const DURATION_OPTIONS = [30, 60, 90, 120, 180, 240, 360, 480];
 
-export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, reservations, slotSize, reservationCount24h = 0, reservationLimit = 5 }) {
+export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defaultStartMin = null, reservations, slotSize, reservationCount24h = 0, reservationLimit = 5 }) {
   const [printerId, setPrinterId] = React.useState(defaultPrinterId || PRINTERS[0].id);
   const [durationMin, setDurationMin] = React.useState(60);
   const [project, setProject] = React.useState('');
   const [chosenStart, setChosenStart] = React.useState(null);
+  // Lu à l'ouverture seulement : le realtime ne doit pas réinitialiser le formulaire.
+  const reservationsRef = React.useRef(reservations);
+  reservationsRef.current = reservations;
 
   React.useEffect(() => {
-    if (open) {
-      setPrinterId(defaultPrinterId || PRINTERS[0].id);
+    if (!open) return;
+    const pid = defaultPrinterId || PRINTERS[0].id;
+    setPrinterId(pid);
+    setProject('');
+    if (defaultStartMin == null) {
       setChosenStart(null);
-      setProject('');
       setDurationMin(60);
+      return;
     }
-  }, [open, defaultPrinterId]);
+    // Créneau cliqué sur la frise : durée par défaut 1 h, raccourcie si la réservation suivante arrive avant.
+    const nextStart = Math.min(Infinity, ...reservationsRef.current
+      .filter(r => r.printerId === pid && r.startMin >= defaultStartMin)
+      .map(r => r.startMin));
+    const fit = Math.floor((nextStart - defaultStartMin) / slotSize) * slotSize;
+    setDurationMin(Math.max(slotSize, Math.min(60, fit)));
+    setChosenStart(defaultStartMin);
+  }, [open, defaultPrinterId, defaultStartMin, slotSize]);
 
   if (!open) return null;
 
@@ -35,6 +48,10 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, reser
     currentSlotStart + durationMin > r.startMin
   );
 
+  const isFreeFor = (start, dur) => !reservations.some(r =>
+    r.printerId === printerId && start < r.startMin + r.durationMin && start + dur > r.startMin
+  );
+
   const candidates = [];
   if (currentSlotIsFree) candidates.push(currentSlotStart);
 
@@ -45,7 +62,11 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, reser
     cursor = next + slotSize;
   }
 
-  const startMin = chosenStart ?? candidates[0];
+  // Le créneau choisi sur la frise apparaît en tête de liste s'il n'y est pas déjà.
+  if (chosenStart != null && !candidates.includes(chosenStart) && isFreeFor(chosenStart, durationMin)) {
+    candidates.unshift(chosenStart);
+  }
+  const startMin = chosenStart != null && candidates.includes(chosenStart) ? chosenStart : candidates[0];
   const limitReached = reservationCount24h >= reservationLimit;
   const slotCount = Math.ceil(durationMin / slotSize);
 
@@ -106,7 +127,7 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, reser
               role="radio"
               aria-checked={durationMin === d}
               className="choice choice--duration"
-              onClick={() => { setDurationMin(d); setChosenStart(null); }}
+              onClick={() => setDurationMin(d)}
             >
               {fmtDuration(d)}
             </button>
@@ -118,7 +139,7 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, reser
           min={30} max={480} step={30}
           value={durationMin}
           aria-label="Durée précise"
-          onChange={(e) => { setDurationMin(parseInt(e.target.value)); setChosenStart(null); }}
+          onChange={(e) => setDurationMin(parseInt(e.target.value))}
         />
         <div className="subtle" style={{ fontSize: 'var(--fs-xs)', marginTop: 4 }}>
           {slotCount} créneau{slotCount > 1 ? 'x' : ''} de {slotSize} min

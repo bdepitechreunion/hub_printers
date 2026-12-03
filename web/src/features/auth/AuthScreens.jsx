@@ -32,58 +32,32 @@ export function LoginScreen() {
 
   return (
     <div className="auth">
-      <aside className="auth__brand">
-        <span className="auth__pixel auth__pixel--a" aria-hidden="true" />
-        <span className="auth__pixel auth__pixel--b" aria-hidden="true" />
-        <span className="auth__pixel auth__pixel--c" aria-hidden="true" />
-        <div className="auth__logo-row">
-          <img src="/icon.svg" alt="" />
-          <span>Tek3D</span>
-        </div>
-        <div>
-          <h1 className="auth__headline">Les imprimantes 3D du hub</h1>
-          <p className="auth__tagline"><span className="tag">sans file d'attente</span></p>
-          <p className="auth__lead">Réserve un créneau, suis ton impression en direct et récupère ta pièce au bon moment.</p>
-        </div>
-        <div className="auth__features">
-          <span className="tag">Planning 24 h</span>
-          <span className="tag">Caméras en direct</span>
-          <span className="tag">Rappels de créneau</span>
-        </div>
-      </aside>
+      <main className="auth__card">
+        <img className="auth__logo" src="/icon.svg" alt="" width={56} height={56} />
+        <h1 className="auth__title">Tek3D</h1>
+        <p className="auth__subtitle">Réservation des imprimantes 3D du hub Epitech Réunion</p>
 
-      <main className="auth__panel">
-        <div className="auth__card">
-          <h2 className="auth__title">Connexion</h2>
-          <p className="auth__text">
-            Connecte-toi avec ton compte GitHub. Ton email principal GitHub doit être
-            ton adresse <strong>@epitech.eu</strong>.
-          </p>
+        <Btn variant="primary" size="lg" full onClick={handleGitHub} disabled={loading}>
+          <GitHubMark />
+          {loading ? 'Redirection vers GitHub…' : 'Se connecter avec GitHub'}
+        </Btn>
 
-          <Btn variant="primary" size="lg" full onClick={handleGitHub} disabled={loading}>
-            <GitHubMark />
-            {loading ? 'Redirection vers GitHub…' : 'Continuer avec GitHub'}
-          </Btn>
-
-          {error && (
-            <div className="banner st-error auth__error" role="alert">
-              <Icon name="close" size={15} style={{ marginTop: 1 }} />
-              <div className="banner__body">{error}</div>
-            </div>
-          )}
-
-          <div className="auth__note">
-            <Icon name="user" size={14} style={{ marginTop: 1 }} />
-            Réservé aux étudiants et au staff d'Epitech Réunion.
+        {error && (
+          <div className="banner st-error auth__error" role="alert">
+            <Icon name="close" size={15} style={{ marginTop: 1 }} />
+            <div className="banner__body">{error}</div>
           </div>
+        )}
 
-          {!isStandalone() && (
-            <div className="auth__install">
-              <span>Sur ton téléphone ?</span>
-              <Btn variant="secondary" size="sm" icon="download" onClick={() => setInstallOpen(true)}>Installer l'app</Btn>
-            </div>
-          )}
-        </div>
+        <p className="auth__note">
+          Ton email principal GitHub doit être ton adresse <strong>@epitech.eu</strong>.
+        </p>
+
+        {!isStandalone() && (
+          <button type="button" className="auth__install" onClick={() => setInstallOpen(true)}>
+            <Icon name="download" size={14} />Installer l'app sur ton téléphone
+          </button>
+        )}
       </main>
       <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} />
     </div>

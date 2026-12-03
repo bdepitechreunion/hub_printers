@@ -1,55 +1,29 @@
-/* Écran de connexion : panneau charte Epitech (noir, grille blueprint, pixels) + carte GitHub. */
+/* Écran de connexion : une carte centrée, simple. */
 .auth {
   min-height: 100vh; min-height: 100dvh;
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom));
   background: var(--bg);
 }
-.auth__brand {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-10);
-  padding: clamp(32px, 5vw, 72px);
-  background-color: var(--epi-black);
-  /* Grille de points façon blueprint (charte, page « Grille ») */
-  background-image: radial-gradient(rgba(242, 243, 247, 0.16) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  color: var(--epi-drift);
+.auth__card {
+  width: min(380px, 100%);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: var(--sp-8) var(--sp-6);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
+  box-shadow: var(--shadow-md);
 }
-/* Carrés « pixels » en surimpression, blanc à faible opacité */
-.auth__pixel { position: absolute; background: rgba(242, 243, 247, 0.07); pointer-events: none; }
-.auth__pixel--a { width: 132px; height: 132px; top: 10%; right: 18%; }
-.auth__pixel--b { width: 132px; height: 132px; top: calc(10% + 132px); right: calc(18% - 132px); }
-.auth__pixel--c { width: 88px; height: 88px; bottom: 16%; right: 8%; background: rgba(242, 243, 247, 0.05); }
-.auth__brand > :not(.auth__pixel) { position: relative; }
-
-.auth__logo-row { display: flex; align-items: center; gap: 12px; }
-.auth__logo-row img { width: 40px; height: 40px; border-radius: 9px; }
-.auth__logo-row span { font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: 0.01em; text-transform: uppercase; }
-.auth__headline { font-size: clamp(44px, 5.4vw, 88px); line-height: 0.98; max-width: 11ch; color: var(--epi-drift); }
-.auth__tagline { font-family: var(--font-mono); font-size: clamp(14px, 1.2vw, 18px); margin-top: var(--sp-5); color: var(--epi-drift); }
-.auth__tagline .tag { --tag-c: var(--epi-tech); }
-.auth__lead { font-size: var(--fs-md); color: rgba(242, 243, 247, 0.7); max-width: 42ch; margin-top: var(--sp-3); }
-.auth__features { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-mono); font-size: var(--fs-sm); color: rgba(242, 243, 247, 0.85); }
-.auth__features .tag:nth-child(1) { --tag-c: var(--epi-tech); }
-.auth__features .tag:nth-child(2) { --tag-c: var(--epi-together); }
-.auth__features .tag:nth-child(3) { --tag-c: var(--epi-tomorrow); }
-
-.auth__panel { display: flex; align-items: center; justify-content: center; padding: var(--sp-8) var(--sp-6); }
-.auth__card { width: min(400px, 100%); }
+.auth__logo { width: 56px; height: 56px; border-radius: 14px; margin-bottom: var(--sp-4); }
 .auth__title { font-size: var(--fs-2xl); }
-.auth__text { font-size: var(--fs-base); color: var(--fg-muted); margin: 12px 0 var(--sp-6); line-height: 1.55; }
-.auth__text strong { color: var(--fg); font-weight: 600; }
-.auth__error { margin-top: var(--sp-3); }
-.auth__note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-xs); color: var(--fg-subtle); margin-top: var(--sp-4); line-height: 1.45; }
+.auth__subtitle { font-size: var(--fs-sm); color: var(--fg-muted); margin: 6px 0 var(--sp-6); }
+.auth__error { margin-top: var(--sp-3); text-align: left; width: 100%; }
+.auth__note { font-size: var(--fs-xs); color: var(--fg-subtle); margin-top: var(--sp-3); line-height: 1.45; }
+.auth__note strong { color: var(--fg-muted); font-weight: 600; }
 .auth__install {
-  margin-top: var(--sp-6); padding-top: var(--sp-5); border-top: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-  font-size: var(--fs-sm); color: var(--fg-muted);
+  margin-top: var(--sp-5); padding: 6px 10px; border: none; border-radius: var(--r-sm);
+  background: transparent; color: var(--fg-muted); font-size: var(--fs-sm); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
 }
-
-@media (max-width: 860px) {
-  .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .auth__brand { gap: var(--sp-6); padding: calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-5) var(--sp-8); }
-  .auth__features, .auth__pixel--b, .auth__pixel--c { display: none; }
-  .auth__pixel--a { width: 72px; height: 72px; top: 18px; right: 18px; }
-  .auth__panel { align-items: flex-start; padding: var(--sp-8) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom)); }
+.auth__install:hover { background: var(--surface-2); color: var(--fg); }
+@media (max-width: 480px) {
+  .auth__card { border: none; box-shadow: none; background: transparent; padding: var(--sp-6) 0; }
 }

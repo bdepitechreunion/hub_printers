@@ -49,7 +49,7 @@ export function DashboardView({ display, printerStatus, reservations, me, mainte
               me={me}
               maintenance={maintenanceMap[p.id] || null}
               telemetry={telemetryMap[p.id] || null}
-              onSlotClick={(printerId) => onSlotClick(printerId)}
+              onSlotClick={(printerId, startMin) => onSlotClick(printerId, startMin)}
               onReserve={onReserveClick}
               onOpenDetail={() => onPrinterClick(p.id)}
               onCancel={onCancel}
