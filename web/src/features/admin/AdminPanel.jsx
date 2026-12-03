@@ -1,15 +1,16 @@
 import React from 'react';
 import { deleteReservation } from '../../api/reservations.js';
-import { PRINTERS } from '../../lib/printers.js';
-import { fmtDuration, fmtTime } from '../../lib/time.js';
-import { theme } from '../../lib/theme.js';
-import { Btn } from '../../components/Button.jsx';
+import { PRINTERS, printerById } from '../../lib/printers.js';
+import { fmtDayLabel, fmtDuration, fmtTime } from '../../lib/time.js';
+import { Avatar } from '../../components/Avatar.jsx';
+import { Btn, IconButton } from '../../components/Button.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { MaintenanceCard } from './MaintenanceCard.jsx';
 import { PrinterControlCard } from './PrinterControlCard.jsx';
 
-export function AdminPanel({ dark, reservations, onReservationDeleted, onDeleteAllReservations, me, maintenanceMap = {}, telemetryMap = {}, onMaintenanceChange, onPrinterCommand }) {
+export function AdminPanel({ reservations, onReservationDeleted, onDeleteAllReservations, me, maintenanceMap = {}, telemetryMap = {}, onMaintenanceChange, onPrinterCommand }) {
   const [loading, setLoading] = React.useState(false);
+  const [query, setQuery] = React.useState('');
 
   const handleDeleteReservation = async (id) => {
     if (confirm('Supprimer cette réservation ?')) {
@@ -29,160 +30,105 @@ export function AdminPanel({ dark, reservations, onReservationDeleted, onDeleteA
     setLoading(false);
   };
 
-  const bg = dark ? '#0a0a0a' : '#fafafa';
-  const cardBg = dark ? '#1c1c1e' : '#ffffff';
-  const border = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-  const fg = theme(dark).fg;
-  const sub = theme(dark).sub;
-  const fieldBg = dark ? 'rgba(255,255,255,0.04)' : '#f5f5f7';
+  const q = query.trim().toLowerCase();
+  const upcoming = reservations
+    .filter(r => r.startMin + r.durationMin > 0)
+    .filter(r => !q || `${r.firstName} ${r.lastName} ${r.login} ${r.project} ${printerById(r.printerId)?.name}`.toLowerCase().includes(q))
+    .sort((a, b) => a.startMin - b.startMin);
+  const activeMaintenance = PRINTERS.filter(p => maintenanceMap[p.id]).length;
 
   return (
-    <div style={{
-      minHeight: '100vh', background: bg, color: fg,
-      fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
-      letterSpacing: '-0.005em',
-    }}>
-      {/* Header */}
-      <header style={{
-        position: 'sticky', top: 0, zIndex: 50,
-        background: dark ? 'rgba(10,10,10,0.75)' : 'rgba(250,250,250,0.78)',
-        backdropFilter: 'blur(24px)',
-        borderBottom: `0.5px solid ${border}`,
-        padding: '16px 24px',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 7, background: '#1d1d1f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="settings" size={15} color="#fff" />
-          </div>
+    <main className="admin__main">
+      <section>
+        <div className="admin-section__head">
           <div>
-            <div style={{ fontWeight: 600, fontSize: 14 }}>Admin Panel</div>
-            <div style={{ fontSize: 10.5, color: sub }}>Gestion imprimantes</div>
+            <h2 className="admin-section__title">Contrôle des impressions</h2>
+            <p className="admin-section__sub">Mettre en pause, reprendre ou annuler une impression à distance.</p>
           </div>
         </div>
-        <div style={{ flex: 1 }} />
-        <button
-          onClick={() => window.open(window.location.origin + '/kiosk', '_blank')}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 7,
-            padding: '0 14px', height: 34, borderRadius: 9,
-            border: `0.5px solid ${border}`,
-            background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-            color: fg, fontSize: 12.5, fontWeight: 500,
-            cursor: 'pointer', letterSpacing: '0.005em',
-          }}
-        >
-          <Icon name="grid" size={13} />
-          Ouvrir le mode kiosque
-        </button>
-      </header>
+        <div className="admin-grid">
+          {PRINTERS.map(printer => (
+            <PrinterControlCard key={printer.id} printer={printer} telemetry={telemetryMap[printer.id] || null} onCommand={onPrinterCommand} />
+          ))}
+        </div>
+      </section>
 
-      {/* Content */}
-      <main style={{ padding: '24px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-
-          {/* Printer Control Section */}
-          <div style={{ gridColumn: '1/-1' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Contrôle des impressions</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
-              {PRINTERS.map(printer => (
-                <PrinterControlCard
-                  key={printer.id}
-                  printer={printer}
-                  telemetry={telemetryMap[printer.id] || null}
-                  dark={dark}
-                  border={border}
-                  fg={fg}
-                  sub={sub}
-                  cardBg={cardBg}
-                  onCommand={onPrinterCommand}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Maintenance Section */}
-          <div style={{ gridColumn: '1/-1' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Mise en maintenance</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
-              {PRINTERS.map(printer => (
-                <MaintenanceCard
-                  key={printer.id}
-                  printer={printer}
-                  maintenance={maintenanceMap[printer.id] || null}
-                  me={me}
-                  onRefresh={onMaintenanceChange}
-                  dark={dark}
-                  border={border}
-                  fg={fg}
-                  sub={sub}
-                  fieldBg={fieldBg}
-                  cardBg={cardBg}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Reservations Section */}
+      <section>
+        <div className="admin-section__head">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>Réservations</h2>
-              <Btn
-                variant="danger"
-                size="sm"
-                icon="trash"
-                onClick={handleDeleteAllReservations}
-                disabled={loading || reservations.length === 0}
-              >
-                Tout supprimer
-              </Btn>
-            </div>
-            <div style={{
-              background: cardBg, border: `0.5px solid ${border}`,
-              borderRadius: 14, overflow: 'hidden', maxHeight: '70vh', overflowY: 'auto',
-            }}>
-              {reservations.length === 0 ? (
-                <div style={{ padding: 20, textAlign: 'center', color: sub }}>
-                  Aucune réservation
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  {reservations
-                    .filter(r => r.startMin + r.durationMin > 0)
-                    .sort((a, b) => a.startMin - b.startMin)
-                    .map(r => (
-                      <div key={r.id} style={{
-                        padding: '12px 16px', borderBottom: `0.5px solid ${border}`,
-                        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-                      }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 500, fontSize: 12 }}>
-                            {r.firstName} {r.lastName}
-                          </div>
-                          <div style={{ fontSize: 11, color: sub, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtTime(r.startMin)}–{fmtTime(r.startMin + r.durationMin)} ({fmtDuration(r.durationMin)})
-                          </div>
-                          <div style={{ fontSize: 10.5, color: sub, marginTop: 1 }}>
-                            {PRINTERS.find(p => p.id === r.printerId)?.name} · {r.project}
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => handleDeleteReservation(r.id)}
-                          style={{
-                            padding: '6px 10px', borderRadius: 6, border: 'none',
-                            background: 'oklch(0.55 0.18 25)', color: '#fff',
-                            cursor: 'pointer', fontSize: 11, fontWeight: 600,
-                          }}
-                        >
-                          Supprimer
-                        </button>
+            <h2 className="admin-section__title">Maintenance</h2>
+            <p className="admin-section__sub">
+              Une imprimante en maintenance ne peut plus être réservée.
+              {activeMaintenance > 0 && <> {activeMaintenance} actuellement indisponible{activeMaintenance > 1 ? 's' : ''}.</>}
+            </p>
+          </div>
+        </div>
+        <div className="admin-grid">
+          {PRINTERS.map(printer => (
+            <MaintenanceCard key={printer.id} printer={printer} maintenance={maintenanceMap[printer.id] || null} me={me} onRefresh={onMaintenanceChange} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="admin-section__head">
+          <div>
+            <h2 className="admin-section__title">Réservations à venir</h2>
+            <p className="admin-section__sub">{upcoming.length} réservation{upcoming.length > 1 ? 's' : ''}{q ? ' correspondant à la recherche' : ''}</p>
+          </div>
+          <Btn variant="danger" size="sm" icon="trash" onClick={handleDeleteAllReservations} disabled={loading || reservations.length === 0}>
+            Tout supprimer
+          </Btn>
+        </div>
+
+        <div className="card res-table">
+          <div className="res-toolbar">
+            <label className="search">
+              <Icon name="search" size={15} />
+              <span className="sr-only">Filtrer les réservations</span>
+              <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Filtrer par nom, projet, imprimante…" />
+            </label>
+          </div>
+
+          {upcoming.length === 0 ? (
+            <div className="res-empty">{q ? 'Aucun résultat' : 'Aucune réservation à venir'}</div>
+          ) : (
+            <div role="table" aria-label="Réservations à venir">
+              <div className="res-row res-head" role="row">
+                <span role="columnheader">Étudiant</span>
+                <span role="columnheader">Créneau</span>
+                <span role="columnheader">Imprimante · projet</span>
+                <span role="columnheader" className="sr-only">Actions</span>
+              </div>
+              {upcoming.map(r => {
+                const printer = printerById(r.printerId);
+                return (
+                  <div key={r.id} className="res-row" role="row">
+                    <div className="res-row__who" role="cell">
+                      <Avatar first={r.firstName} last={r.lastName} size={30} />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="res-row__name truncate">{r.firstName} {r.lastName}</div>
+                        <div className="res-row__login truncate">{r.login}</div>
                       </div>
-                    ))}
-                </div>
-              )}
+                    </div>
+                    <div className="res-row__when" role="cell">
+                      {fmtTime(r.startMin)} - {fmtTime(r.startMin + r.durationMin)}
+                      <small>{fmtDayLabel(r.startMin)} · {fmtDuration(r.durationMin)}</small>
+                    </div>
+                    <div className="res-row__printer" role="cell" style={{ '--hue': printer?.hue ?? 0 }}>
+                      <span className="printer-swatch" />
+                      <span className="truncate"><strong>{printer?.name}</strong> · {r.project}</span>
+                    </div>
+                    <div role="cell">
+                      <IconButton icon="trash" label={`Supprimer la réservation de ${r.firstName} ${r.lastName}`} tone="danger" onClick={() => handleDeleteReservation(r.id)} disabled={loading} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          )}
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

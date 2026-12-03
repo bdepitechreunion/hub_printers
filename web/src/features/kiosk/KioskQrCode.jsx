@@ -2,7 +2,7 @@ import React from 'react';
 import QRCode from 'qrcode';
 
 /** QR code vers le site (même domaine que le kiosque), pour que les étudiants réservent depuis leur téléphone. */
-export function KioskQrCode({ size = 92 }) {
+export function KioskQrCode({ size = 'clamp(84px, 6.2vw, 132px)' }) {
   const url = window.location.origin + '/';
   const [svg, setSvg] = React.useState('');
 
@@ -15,16 +15,18 @@ export function KioskQrCode({ size = 92 }) {
   }, [url]);
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-      <div style={{ textAlign: 'right' }}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: '#f5f5f7' }}>Réserve ton créneau</div>
-        <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.5)', marginTop: 3 }}>
-          Scanne ou va sur <span style={{ color: '#f5f5f7', fontWeight: 500 }}>{window.location.host}</span>
+    <div className="kiosk-qr">
+      <div className="kiosk-qr__text">
+        <div className="kiosk-qr__title">Réserve ton créneau</div>
+        <div className="kiosk-qr__sub">
+          Scanne ou va sur <strong>{window.location.host}</strong>
         </div>
       </div>
       <div
+        className="kiosk-qr__code"
+        role="img"
         aria-label={`QR code vers ${url}`}
-        style={{ width: size, height: size, padding: 7, background: '#fff', borderRadius: 12, boxSizing: 'content-box', flexShrink: 0 }}
+        style={{ '--qr': typeof size === 'number' ? `${size}px` : size }}
         // SVG généré localement par la lib qrcode à partir de l'URL du site.
         dangerouslySetInnerHTML={{ __html: svg }}
       />

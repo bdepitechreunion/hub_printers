@@ -1,47 +1,10 @@
 import React from 'react';
 import { loginWithGitHub, takeAuthRedirectError } from '../../api/auth.js';
 import { Btn } from '../../components/Button.jsx';
+import { Icon } from '../../components/Icon.jsx';
 import { InstallAppModal } from '../install/InstallAppModal.jsx';
 import { isStandalone } from '../../hooks/useInstallPrompt.js';
-import { theme } from '../../lib/theme.js';
-
-function AuthCard({ dark, children }) {
-  const bg = dark ? '#000' : '#fafafa';
-  const card = dark ? '#1c1c1e' : '#ffffff';
-  const border = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
-  return (
-    <div style={{
-      minHeight: '100vh', background: bg,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: 24,
-      fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif',
-    }}>
-      <div style={{
-        width: 'min(420px, 100%)',
-        background: card, border: `0.5px solid ${border}`,
-        borderRadius: 20, padding: 36,
-        boxShadow: '0 20px 60px rgba(0,0,0,0.08)',
-      }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function AuthBrand({ sub }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
-      <img src="/icon.svg" alt="" width={36} height={36} style={{ borderRadius: 9, display: 'block' }} />
-      <div>
-        <div style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.005em' }}>Tek3D</div>
-        <div style={{ fontSize: 11, color: sub }}>Epitech · Planning imprimantes 3D</div>
-      </div>
-    </div>
-  );
-}
-
-// ── LoginScreen ────────────────────────────────────────────────────────────
-// Connexion GitHub uniquement (comptes @epitech.eu, vérifié côté Supabase).
+import './auth.css';
 
 function GitHubMark({ size = 18, color = 'currentColor' }) {
   return (
@@ -51,13 +14,13 @@ function GitHubMark({ size = 18, color = 'currentColor' }) {
   );
 }
 
-export function LoginScreen({ dark }) {
+// ── LoginScreen ────────────────────────────────────────────────────────────
+// Connexion GitHub uniquement (comptes @epitech.eu, vérifié côté Supabase).
+
+export function LoginScreen() {
   const [error, setError] = React.useState(() => takeAuthRedirectError() || '');
   const [loading, setLoading] = React.useState(false);
   const [installOpen, setInstallOpen] = React.useState(false);
-
-  const fg = theme(dark).fg;
-  const sub = theme(dark).sub;
 
   const handleGitHub = async () => {
     setError('');
@@ -68,33 +31,58 @@ export function LoginScreen({ dark }) {
   };
 
   return (
-    <AuthCard dark={dark}>
-      <AuthBrand sub={sub} />
-      <h1 style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em', margin: '0 0 6px', color: fg }}>
-        Connexion
-      </h1>
-      <p style={{ fontSize: 13.5, color: sub, margin: '0 0 24px', lineHeight: 1.5 }}>
-        Connecte-toi avec ton compte GitHub. Ton email principal GitHub doit être
-        ton adresse <strong style={{ color: fg }}>@epitech.eu</strong>.
-      </p>
-
-      <Btn variant="primary" size="lg" full onClick={handleGitHub} disabled={loading}>
-        <GitHubMark />
-        {loading ? 'Redirection vers GitHub…' : 'Continuer avec GitHub'}
-      </Btn>
-
-      {error && <div style={{ fontSize: 12.5, color: 'oklch(0.55 0.18 25)', marginTop: 12, lineHeight: 1.45 }}>{error}</div>}
-
-      {!isStandalone() && (
-        <div style={{ marginTop: 20, paddingTop: 18, borderTop: `0.5px solid ${dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'}`, textAlign: 'center', fontSize: 13, color: sub }}>
-          Sur ton téléphone ?{' '}
-          <button onClick={() => setInstallOpen(true)}
-            style={{ background: 'none', border: 'none', color: fg, fontWeight: 600, cursor: 'pointer', fontSize: 13, padding: 0 }}>
-            Installer l'app
-          </button>
+    <div className="auth">
+      <aside className="auth__brand">
+        <div className="auth__logo-row">
+          <img src="/icon.svg" alt="" />
+          <span>Tek3D</span>
         </div>
-      )}
-      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} dark={dark} />
-    </AuthCard>
+        <div>
+          <img className="auth__hero-logo" src="/icon.svg" alt="" style={{ marginBottom: 'var(--sp-8)' }} />
+          <h1 className="auth__headline">Les imprimantes 3D du hub, <em>sans file d'attente.</em></h1>
+          <p className="auth__lead">Réserve un créneau, suis ton impression en direct et récupère ta pièce au bon moment.</p>
+        </div>
+        <div className="auth__features">
+          <span className="auth__feature"><Icon name="calendar" size={14} />Planning 24 h</span>
+          <span className="auth__feature"><Icon name="camera" size={14} />Caméras en direct</span>
+          <span className="auth__feature"><Icon name="bell" size={14} />Rappels de créneau</span>
+        </div>
+      </aside>
+
+      <main className="auth__panel">
+        <div className="auth__card">
+          <h2 className="auth__title">Connexion</h2>
+          <p className="auth__text">
+            Connecte-toi avec ton compte GitHub. Ton email principal GitHub doit être
+            ton adresse <strong>@epitech.eu</strong>.
+          </p>
+
+          <Btn variant="github" size="lg" full onClick={handleGitHub} disabled={loading}>
+            <GitHubMark />
+            {loading ? 'Redirection vers GitHub…' : 'Continuer avec GitHub'}
+          </Btn>
+
+          {error && (
+            <div className="banner st-error auth__error" role="alert">
+              <Icon name="close" size={15} style={{ marginTop: 1 }} />
+              <div className="banner__body">{error}</div>
+            </div>
+          )}
+
+          <div className="auth__note">
+            <Icon name="user" size={14} style={{ marginTop: 1 }} />
+            Réservé aux étudiants et au staff d'Epitech Réunion.
+          </div>
+
+          {!isStandalone() && (
+            <div className="auth__install">
+              <span>Sur ton téléphone ?</span>
+              <Btn variant="secondary" size="sm" icon="download" onClick={() => setInstallOpen(true)}>Installer l'app</Btn>
+            </div>
+          )}
+        </div>
+      </main>
+      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} />
+    </div>
   );
 }

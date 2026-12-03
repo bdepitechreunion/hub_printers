@@ -1,19 +1,12 @@
-import { PRINTERS, printerColor } from '../../lib/printers.js';
+import { PRINTERS } from '../../lib/printers.js';
 import { fmtDuration, minToDate } from '../../lib/time.js';
-import { theme } from '../../lib/theme.js';
-import { Icon } from '../../components/Icon.jsx';
+import { Avatar } from '../../components/Avatar.jsx';
+import { EmptyState } from '../../components/EmptyState.jsx';
+import { Overlay, SectionHead } from '../../components/Overlay.jsx';
+import './planning.css';
 
-export function StatsPanel({ open, onClose, reservations, dark }) {
+export function StatsPanel({ open, onClose, reservations }) {
   if (!open) return null;
-
-  const dialogBg  = dark ? '#1c1c1e' : '#ffffff';
-  const overlayBg = dark ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.35)';
-  const fg        = theme(dark).fg;
-  const sub       = theme(dark).sub;
-  const border    = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
-  const cardBg    = dark ? 'rgba(255,255,255,0.04)' : '#f5f5f7';
-
-  // ── Calculs ─────────────────────────────────────────────────────────────
 
   const printerStats = PRINTERS.map(p => {
     const res = reservations.filter(r => r.printerId === p.id);
@@ -34,7 +27,7 @@ export function StatsPanel({ open, onClose, reservations, dark }) {
   // Top utilisateurs
   const userMap = {};
   reservations.forEach(r => {
-    if (!userMap[r.login]) userMap[r.login] = { name: `${r.firstName} ${r.lastName}`, count: 0, totalMin: 0 };
+    if (!userMap[r.login]) userMap[r.login] = { first: r.firstName, last: r.lastName, name: `${r.firstName} ${r.lastName}`, count: 0, totalMin: 0 };
     userMap[r.login].count++;
     userMap[r.login].totalMin += r.durationMin;
   });
@@ -44,130 +37,66 @@ export function StatsPanel({ open, onClose, reservations, dark }) {
   const totalPrintMin = reservations.reduce((s, r) => s + r.durationMin, 0);
 
   return (
-    <div onClick={onClose} style={{
-      position: 'fixed', inset: 0, zIndex: 90,
-      background: overlayBg, backdropFilter: 'blur(8px)',
-      display: 'flex', justifyContent: 'flex-end',
-      animation: 'qp-overlay-fade 0.2s ease',
-    }}>
-      <div onClick={e => e.stopPropagation()} style={{
-        width: 'min(520px, 100%)', height: '100vh', overflow: 'auto',
-        background: dialogBg, color: fg,
-        borderLeft: `0.5px solid ${border}`,
-        boxShadow: '-30px 0 80px rgba(0,0,0,0.15)',
-        animation: 'qp-modal-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2)',
-      }}>
-        {/* Header */}
-        <div style={{
-          padding: '20px 24px', borderBottom: `0.5px solid ${border}`,
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          position: 'sticky', top: 0, background: dialogBg, zIndex: 1,
-        }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em' }}>Statistiques</h2>
-            <div style={{ fontSize: 12, color: sub, marginTop: 2 }}>
-              {totalReservations} réservations · {fmtDuration(totalPrintMin)} d'impression au total
-            </div>
-          </div>
-          <button onClick={onClose} style={{
-            width: 28, height: 28, borderRadius: 8, border: 'none',
-            background: cardBg, color: fg, cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Icon name="close" size={14} />
-          </button>
+    <Overlay variant="drawer" width={520} onClose={onClose} title="Statistiques" subtitle="Sur l'ensemble des réservations chargées">
+      <div className="kpis">
+        <div className="kpi">
+          <div className="kpi__value">{totalReservations}</div>
+          <div className="kpi__label">réservations</div>
         </div>
-
-        <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 28 }}>
-
-          {/* Utilisation par imprimante */}
-          <section>
-            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: sub, marginBottom: 14 }}>
-              Utilisation par imprimante
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {printerStats.map(({ printer, count, totalMin }) => (
-                <div key={printer.id}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 5 }}>
-                    <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 8, height: 8, borderRadius: 2, background: printerColor(printer.hue), flexShrink: 0 }} />
-                      {printer.name}
-                    </span>
-                    <span style={{ color: sub, fontVariantNumeric: 'tabular-nums' }}>
-                      {count} créneau{count > 1 ? 'x' : ''} · {fmtDuration(totalMin)}
-                    </span>
-                  </div>
-                  <div style={{ height: 6, borderRadius: 999, background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)', overflow: 'hidden' }}>
-                    <div style={{
-                      width: `${(count / maxCount) * 100}%`, height: '100%',
-                      background: printerColor(printer.hue),
-                      borderRadius: 999, transition: 'width 0.4s ease',
-                    }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Heures de pointe */}
-          <section>
-            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: sub, marginBottom: 14 }}>
-              Heures de pointe
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 60 }}>
-              {slotCounts.map((count, i) => (
-                <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                  <div style={{
-                    width: '100%', borderRadius: 4,
-                    height: `${Math.max(4, (count / maxSlot) * 50)}px`,
-                    background: count === maxSlot ? 'oklch(0.55 0.15 220)' : (dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)'),
-                    transition: 'height 0.3s ease',
-                  }} />
-                  <span style={{ fontSize: 9, color: sub, fontVariantNumeric: 'tabular-nums' }}>
-                    {String(i * 2).padStart(2, '0')}h
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Top utilisateurs */}
-          <section>
-            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: sub, marginBottom: 14 }}>
-              Top utilisateurs
-            </div>
-            {topUsers.length === 0 ? (
-              <div style={{ fontSize: 13, color: sub }}>Aucune réservation pour le moment.</div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {topUsers.map((u, i) => (
-                  <div key={u.name} style={{
-                    display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '10px 14px', borderRadius: 10,
-                    background: cardBg, border: `0.5px solid ${border}`,
-                  }}>
-                    <div style={{
-                      width: 24, height: 24, borderRadius: '50%',
-                      background: i === 0 ? 'oklch(0.78 0.16 80)' : (dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'),
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: 11, fontWeight: 700, color: i === 0 ? '#fff' : sub, flexShrink: 0,
-                    }}>
-                      {i + 1}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 500, fontSize: 13 }}>{u.name}</div>
-                      <div style={{ fontSize: 11.5, color: sub, fontVariantNumeric: 'tabular-nums' }}>
-                        {u.count} réservation{u.count > 1 ? 's' : ''} · {fmtDuration(u.totalMin)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
+        <div className="kpi">
+          <div className="kpi__value">{fmtDuration(totalPrintMin)}</div>
+          <div className="kpi__label">d'impression au total</div>
         </div>
       </div>
-    </div>
+
+      <section>
+        <SectionHead title="Utilisation par imprimante" />
+        <div className="usage">
+          {printerStats.map(({ printer, count, totalMin }) => (
+            <div key={printer.id} style={{ '--hue': printer.hue }}>
+              <div className="usage__head">
+                <span className="usage__name"><span className="printer-swatch" />{printer.name}</span>
+                <span className="muted tnum">{count} créneau{count > 1 ? 'x' : ''} · {fmtDuration(totalMin)}</span>
+              </div>
+              <div className="progress">
+                <div className="progress__bar" style={{ width: `${(count / maxCount) * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <SectionHead title="Heures de pointe" />
+        <div className="peaks" role="img" aria-label="Nombre de réservations par tranche de deux heures">
+          {slotCounts.map((count, i) => (
+            <div key={i} className="peaks__col" title={`${String(i * 2).padStart(2, '0')}h - ${String(i * 2 + 2).padStart(2, '0')}h : ${count}`}>
+              <div className={`peaks__bar${count === maxSlot && count > 0 ? ' peaks__bar--max' : ''}`} style={{ height: `${Math.max(4, (count / maxSlot) * 76)}px` }} />
+              <span className="peaks__label">{String(i * 2).padStart(2, '0')}h</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <SectionHead title="Top utilisateurs" />
+        {topUsers.length === 0 ? (
+          <EmptyState icon="user" text="Aucune réservation pour le moment." />
+        ) : (
+          <div className="list">
+            {topUsers.map((u, i) => (
+              <div key={u.name} className="row">
+                <span className={`rank${i === 0 ? ' rank--1' : ''}`}>{i + 1}</span>
+                <Avatar first={u.first || ''} last={u.last || ''} size={30} />
+                <div className="row__main">
+                  <div className="row__title">{u.name}</div>
+                  <div className="row__sub">{u.count} réservation{u.count > 1 ? 's' : ''} · {fmtDuration(u.totalMin)}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </Overlay>
   );
 }

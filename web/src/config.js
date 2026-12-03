@@ -16,7 +16,6 @@ export const IS_KIOSK =
 
 /** Réglages d'affichage du planning. */
 export const DISPLAY = {
-  dark: false,
   density: 'regular', // 'compact' | 'regular' | 'comfy'
   slotSize: 30,       // granularité des créneaux, en minutes
   hourSpan: 24,       // heures visibles sur la timeline

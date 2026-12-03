@@ -47,3 +47,15 @@ export function parseActiveFilamentColor(telemetry) {
     return safeFilamentColor(colors[idx]);
   } catch { return null; }
 }
+
+/** Couleurs AMS brutes + index du filament actif : { colors: string[], active: number|null }. */
+export function parseAmsColors(telemetry) {
+  if (!telemetry?.ams_colors) return { colors: [], active: null };
+  try {
+    const parsed = JSON.parse(telemetry.ams_colors);
+    const colors = Array.isArray(parsed) ? parsed : parsed?.colors;
+    if (!Array.isArray(colors)) return { colors: [], active: null };
+    const active = Array.isArray(parsed) ? null : (parsed?.active ?? null);
+    return { colors, active: active != null && active >= 0 && active < colors.length ? active : null };
+  } catch { return { colors: [], active: null }; }
+}

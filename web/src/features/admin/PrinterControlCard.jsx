@@ -1,8 +1,12 @@
 import React from 'react';
 import { getCameraUrl, sendPrinterCommand } from '../../api/printers.js';
-import { printerColor } from '../../lib/printers.js';
+import { Btn } from '../../components/Button.jsx';
+import { StatePill } from '../../components/StatePill.jsx';
 
-export function PrinterControlCard({ printer, telemetry, dark, border, fg, sub, cardBg, onCommand }) {
+const STATE_TO_PILL = { printing: 'printing', paused: 'paused', idle: 'available', error: 'error', offline: 'offline' };
+const STATE_LABEL = { idle: 'Inactive' };
+
+export function PrinterControlCard({ printer, telemetry, onCommand }) {
   const [busy, setBusy] = React.useState(false);
   const [feedback, setFeedback] = React.useState(null);
 
@@ -10,20 +14,6 @@ export function PrinterControlCard({ printer, telemetry, dark, border, fg, sub, 
   const isPrinting = state === 'printing';
   const isPaused   = state === 'paused';
   const isActive   = isPrinting || isPaused;
-
-  const stateColor = {
-    printing: 'oklch(0.5 0.18 145)',
-    paused:   'oklch(0.55 0.16 55)',
-    error:    'oklch(0.5 0.18 25)',
-  }[state] || sub;
-
-  const stateLabel = {
-    printing: 'En impression',
-    paused:   'En pause',
-    idle:     'Idle',
-    error:    'Erreur',
-    offline:  'Hors ligne',
-  }[state] || state;
 
   const send = async (cmd) => {
     setBusy(true);
@@ -38,67 +28,43 @@ export function PrinterControlCard({ printer, telemetry, dark, border, fg, sub, 
   const cameraUrl = getCameraUrl(printer.id, telemetry?.camera_version);
 
   return (
-    <div style={{ background: cardBg, border: `0.5px solid ${border}`, borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 0 }}>
-      {/* Aperçu caméra */}
+    <div className="card ctrl" style={{ '--hue': printer.hue }}>
       {isActive && (
-        <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#0a0a0a' }}>
-          {cameraUrl ? (
-            <img
-              src={cameraUrl}
-              alt={`Caméra ${printer.name}`}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.2)', fontSize: 11 }}>
-              Caméra indisponible
-            </div>
-          )}
+        <div className="ctrl__cam">
+          {cameraUrl
+            ? <img src={cameraUrl} alt={`Caméra ${printer.name}`} />
+            : <div className="ctrl__cam-empty">Caméra indisponible</div>}
           {telemetry?.current_file && (
-            <div style={{
-              position: 'absolute', bottom: 6, left: 6,
-              background: 'rgba(0,0,0,0.65)', borderRadius: 6,
-              padding: '2px 7px', fontSize: 10, color: '#fff', fontWeight: 600,
-              maxWidth: 'calc(100% - 12px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            }}>
-              {telemetry.current_file.replace(/\.gcode\.3mf$|\.gcode$|\.3mf$/i, '')}
-            </div>
+            <span className="ctrl__file">{telemetry.current_file.replace(/\.gcode\.3mf$|\.gcode$|\.3mf$/i, '')}</span>
           )}
         </div>
       )}
-      <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 8, height: 8, borderRadius: 2, background: printerColor(printer.hue), flexShrink: 0 }} />
-        <span style={{ fontWeight: 600, fontSize: 13, color: fg }}>{printer.name}</span>
-      </div>
-      <div style={{ fontSize: 12, color: stateColor, fontWeight: 500 }}>
-        {stateLabel}{isPrinting && telemetry?.progress != null && ` - ${telemetry.progress}%`}
-      </div>
-      {isActive ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {isPrinting && (
-            <button disabled={busy} onClick={() => send('pause')} style={{ width: '100%', padding: '7px 0', borderRadius: 8, border: `0.5px solid ${border}`, background: dark ? 'rgba(255,200,50,0.12)' : 'oklch(0.97 0.06 80)', color: 'oklch(0.5 0.16 70)', fontWeight: 600, fontSize: 12, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
-              ⏸ Mettre en pause
-            </button>
-          )}
-          {isPaused && (
-            <button disabled={busy} onClick={() => send('resume')} style={{ width: '100%', padding: '7px 0', borderRadius: 8, border: `0.5px solid ${border}`, background: dark ? 'rgba(50,200,100,0.12)' : 'oklch(0.97 0.06 145)', color: 'oklch(0.45 0.16 145)', fontWeight: 600, fontSize: 12, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
-              ▶ Reprendre
-            </button>
-          )}
-          <button disabled={busy} onClick={() => { if (confirm(`Annuler l'impression sur ${printer.name} ?`)) send('stop'); }} style={{ width: '100%', padding: '7px 0', borderRadius: 8, border: `0.5px solid ${border}`, background: dark ? 'rgba(220,60,40,0.12)' : 'oklch(0.97 0.04 25)', color: 'oklch(0.5 0.18 25)', fontWeight: 600, fontSize: 12, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
-            ✕ Annuler l'impression
-          </button>
+      <div className="ctrl__body">
+        <div className="ctrl__name"><span className="printer-swatch" />{printer.name}</div>
+        <div>
+          <StatePill
+            state={STATE_TO_PILL[state] || 'offline'}
+            compact
+            label={isPrinting && telemetry?.progress != null ? `En impression · ${telemetry.progress}%` : STATE_LABEL[state]}
+          />
         </div>
-      ) : (
-        <div style={{ fontSize: 11.5, color: sub }}>
-          {state === 'offline' ? 'Imprimante non joignable' : 'Aucune impression en cours'}
-        </div>
-      )}
-      {feedback && (
-        <div style={{ fontSize: 11, color: feedback === 'Commande envoyée' ? 'oklch(0.5 0.16 145)' : 'oklch(0.5 0.18 25)' }}>
-          {feedback}
-        </div>
-      )}
+        {isActive ? (
+          <div className="ctrl__actions">
+            {isPrinting && <Btn variant="warning" size="sm" full icon="pause" disabled={busy} onClick={() => send('pause')}>Mettre en pause</Btn>}
+            {isPaused && <Btn variant="success" size="sm" full icon="play" disabled={busy} onClick={() => send('resume')}>Reprendre</Btn>}
+            <Btn
+              variant="danger" size="sm" full icon="stop" disabled={busy}
+              onClick={() => { if (confirm(`Annuler l'impression sur ${printer.name} ?`)) send('stop'); }}
+            >
+              Annuler l'impression
+            </Btn>
+          </div>
+        ) : (
+          <div className="ctrl__idle">{state === 'offline' ? 'Imprimante non joignable' : 'Aucune impression en cours'}</div>
+        )}
+        {feedback && (
+          <div className={`ctrl__feedback ${feedback === 'Commande envoyée' ? 'ctrl__feedback--ok' : 'ctrl__feedback--ko'}`} role="status">{feedback}</div>
+        )}
       </div>
     </div>
   );

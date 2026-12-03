@@ -1,148 +1,197 @@
+import React from 'react';
 import { Avatar } from '../components/Avatar.jsx';
 import { Btn } from '../components/Button.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { isStandalone } from '../hooks/useInstallPrompt.js';
-import { theme } from '../lib/theme.js';
+import './shell.css';
+
+export function Brand() {
+  return (
+    <div className="brand">
+      <img className="brand__logo" src="/icon.svg" alt="" width={32} height={32} />
+      <div>
+        <div className="brand__name">Tek3D</div>
+        <div className="brand__tag">Imprimantes 3D · Epitech Réunion</div>
+      </div>
+    </div>
+  );
+}
+
+export function SearchField({ value, onChange, block = false }) {
+  return (
+    <label className={`search${block ? ' search--block' : ''}`}>
+      <Icon name="search" size={15} />
+      <span className="sr-only">Rechercher un étudiant</span>
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Rechercher un étudiant…"
+        enterKeyHint="search"
+      />
+      {value && (
+        <button type="button" className="icon-btn icon-btn--sm" onClick={() => onChange('')} aria-label="Effacer la recherche">
+          <Icon name="close" size={12} />
+        </button>
+      )}
+    </label>
+  );
+}
+
+export function ViewSwitch({ activeView, onNavigate }) {
+  return (
+    <nav className="segmented" aria-label="Vues">
+      <button type="button" className="segmented__btn" aria-current={activeView === 'dashboard' ? 'page' : undefined} onClick={() => onNavigate('dashboard')}>
+        <Icon name="calendar" size={14} /> Planning
+      </button>
+      <button type="button" className="segmented__btn" aria-current={activeView === 'camera' ? 'page' : undefined} onClick={() => onNavigate('camera')}>
+        <Icon name="camera" size={14} /> Caméras
+      </button>
+    </nav>
+  );
+}
 
 export function AppHeader({
-  me, dark, activeView, searchQuery, onSearchChange,
-  stats: { printingCount, availableCount, todayCount, myUpcomingCount },
-  onOpenStats, onOpenMyReservations, onToggleView, onOpenAdmin, onReserve, onLogout, onOpenInstall,
+  me, activeView, searchQuery, onSearchChange, myUpcomingCount = 0,
+  onOpenStats, onOpenMyReservations, onNavigate, onOpenAdmin, onReserve, onLogout, onOpenInstall,
+  themePref, onThemeChange,
 }) {
-  const fg = theme(dark).fg;
-  const sub = theme(dark).sub;
-  const border = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-  const headerBg = dark ? 'rgba(10,10,10,0.75)' : 'rgba(250,250,250,0.78)';
-  const fieldBg = dark ? 'rgba(255,255,255,0.04)' : '#ffffff';
-
   return (
-    <header style={{
-      position: 'sticky', top: 0, zIndex: 50,
-      background: headerBg,
-      backdropFilter: 'blur(24px) saturate(160%)',
-      WebkitBackdropFilter: 'blur(24px) saturate(160%)',
-      borderBottom: `0.5px solid ${border}`,
-      padding: '12px 24px',
-      display: 'flex', alignItems: 'center', gap: 16,
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-        <img src="/icon.svg" alt="" width={30} height={30} style={{ borderRadius: 8, display: 'block' }} />
-        <div>
-          <div style={{ fontWeight: 600, fontSize: 14, letterSpacing: '-0.005em' }}>Tek3D</div>
-          <div style={{ fontSize: 10.5, color: sub, marginTop: -1 }}>Epitech · Planning imprimantes 3D</div>
+    <header className="header">
+      <Brand />
+
+      {me && (
+        <div className="header__nav">
+          <ViewSwitch activeView={activeView} onNavigate={onNavigate} />
         </div>
-      </div>
+      )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginLeft: 16, paddingLeft: 16, borderLeft: `0.5px solid ${border}` }}>
-        <InlineStat dot="oklch(0.72 0.16 50)" label="En impression" value={printingCount} fg={fg} sub={sub} />
-        <InlineStat dot="oklch(0.72 0.16 145)" label="Disponibles" value={availableCount} fg={fg} sub={sub} />
-        <InlineStat label="Réservations 24h" value={todayCount} fg={fg} sub={sub} />
-      </div>
-
-      <div style={{ flex: 1 }} />
+      <div className="header__spacer" />
 
       {me ? (
-        <>
-          {/* Search */}
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            padding: '0 12px', height: 34,
-            borderRadius: 10, border: `0.5px solid ${border}`, background: fieldBg,
-            width: 240, color: sub,
-          }}>
-            <Icon name="search" size={14} />
-            <input
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Rechercher un étudiant…"
-              style={{
-                flex: 1, height: '100%', border: 'none', background: 'transparent',
-                outline: 'none', fontSize: 12.5, color: fg, minWidth: 0,
-              }}
-            />
-            {searchQuery && (
-              <button
-                onClick={() => onSearchChange('')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: sub, padding: 0, display: 'flex' }}
-              >
-                <Icon name="close" size={12} />
-              </button>
-            )}
-          </div>
+        <div className="header__actions">
+          {activeView === 'dashboard' && <SearchField value={searchQuery} onChange={onSearchChange} />}
 
-          <Btn variant="secondary" size="sm" icon="sparkle" onClick={onOpenStats}>
-            Statistiques
-          </Btn>
+          <Btn variant="ghost" size="sm" icon="chart" onClick={onOpenStats} className="header__hide-md">Statistiques</Btn>
 
-          <Btn variant="secondary" size="sm" icon="history" onClick={onOpenMyReservations}>
+          <Btn variant="ghost" size="sm" icon="history" onClick={onOpenMyReservations} className="header__hide-sm">
             Mes réservations
-            {myUpcomingCount > 0 && (
-              <span style={{
-                marginLeft: 6, padding: '0 6px', height: 16, borderRadius: 999,
-                background: '#1d1d1f', color: '#fff', fontSize: 10.5, fontWeight: 600,
-                display: 'inline-flex', alignItems: 'center', fontVariantNumeric: 'tabular-nums',
-              }}>{myUpcomingCount}</span>
-            )}
-          </Btn>
-
-          <Btn
-            variant="secondary"
-            size="sm"
-            icon={activeView === 'camera' ? 'list' : 'grid'}
-            onClick={onToggleView}
-          >
-            {activeView === 'camera' ? 'Planning' : 'Caméras'}
+            {myUpcomingCount > 0 && <span className="btn__badge">{myUpcomingCount}</span>}
           </Btn>
 
           {me.isAdmin && (
-            <Btn variant="secondary" size="sm" icon="settings" onClick={onOpenAdmin}>
-              Admin
-            </Btn>
+            <Btn variant="secondary" size="sm" icon="settings" onClick={onOpenAdmin} className="header__hide-sm">Admin</Btn>
           )}
 
-          {onOpenInstall && !isStandalone() && (
-            <Btn variant="secondary" size="sm" onClick={onOpenInstall}>Installer l'app</Btn>
-          )}
+          <Btn variant="primary" size="sm" icon="plus" onClick={() => onReserve(null)} className="header__hide-sm">Réserver</Btn>
 
-          <Btn variant="primary" size="sm" icon="plus" onClick={() => onReserve(null)}>Réserver</Btn>
-
-          {/* User */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 12, borderLeft: `0.5px solid ${border}` }}>
-            <Avatar first={me.firstName} last={me.lastName} size={30} />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 500 }}>{me.firstName} {me.lastName}</div>
-              <div style={{ fontSize: 10.5, color: sub }}>{me.login}</div>
-            </div>
-            <button
-              onClick={onLogout}
-              title="Déconnexion"
-              style={{
-                width: 28, height: 28, borderRadius: 7, border: 'none',
-                background: 'transparent', color: sub, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-            >
-              <Icon name="logout" size={14} />
-            </button>
-          </div>
-        </>
-      ) : (
-        <div style={{ fontSize: 11.5, color: sub }}>
-          Vue publique caméras
+          <AccountMenu
+            me={me}
+            onLogout={onLogout}
+            onOpenInstall={onOpenInstall}
+            onOpenAdmin={onOpenAdmin}
+            themePref={themePref}
+            onThemeChange={onThemeChange}
+          />
         </div>
+      ) : (
+        <span className="pill st-offline"><Icon name="camera" size={13} />Vue publique</span>
       )}
     </header>
   );
 }
 
-function InlineStat({ dot, label, value, fg, sub }) {
+const THEMES = [
+  { id: 'auto', label: 'Auto', icon: 'monitor' },
+  { id: 'light', label: 'Clair', icon: 'sun' },
+  { id: 'dark', label: 'Sombre', icon: 'moon' },
+];
+
+function AccountMenu({ me, onLogout, onOpenInstall, onOpenAdmin, themePref, onThemeChange }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  const run = (fn) => () => { setOpen(false); fn?.(); };
+
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-      {dot && <span style={{ width: 7, height: 7, borderRadius: '50%', background: dot }} />}
-      <span style={{ fontSize: 11.5, color: sub }}>{label}</span>
-      <span style={{ fontSize: 13, fontWeight: 600, color: fg, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+    <div className="menu-anchor" ref={ref}>
+      <button type="button" className="account-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)} aria-label="Mon compte">
+        <Avatar first={me.firstName} last={me.lastName} src={me.avatarUrl} size={28} />
+        <span className="account-btn__name truncate header__hide-md">{me.firstName}</span>
+        <Icon name="chevron-down" size={14} className="header__hide-sm" />
+      </button>
+
+      {open && (
+        <div className="menu" role="menu">
+          <div className="menu__who">
+            <Avatar first={me.firstName} last={me.lastName} src={me.avatarUrl} size={38} />
+            <div style={{ minWidth: 0 }}>
+              <div className="menu__name truncate">{me.firstName} {me.lastName}</div>
+              <div className="menu__login truncate">{me.login}</div>
+            </div>
+          </div>
+
+          {onThemeChange && (
+            <div className="menu__group">
+              <span className="eyebrow">Apparence</span>
+              <div className="segmented" role="tablist" aria-label="Thème">
+                {THEMES.map(t => (
+                  <button key={t.id} type="button" role="tab" className="segmented__btn" aria-selected={themePref === t.id} onClick={() => onThemeChange(t.id)}>
+                    <Icon name={t.icon} size={13} />{t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {me.isAdmin && (
+            <button type="button" role="menuitem" className="menu__item" onClick={run(onOpenAdmin)}>
+              <Icon name="settings" size={16} />Administration
+            </button>
+          )}
+          {onOpenInstall && !isStandalone() && (
+            <button type="button" role="menuitem" className="menu__item" onClick={run(onOpenInstall)}>
+              <Icon name="download" size={16} />Installer l'app
+            </button>
+          )}
+          <button type="button" role="menuitem" className="menu__item menu__item--danger" onClick={run(onLogout)}>
+            <Icon name="logout" size={16} />Se déconnecter
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Barre d'onglets en bas d'écran (téléphone / PWA). */
+export function TabBar({ activeView, onNavigate, onReserve, onOpenMyReservations, onOpenStats, myUpcomingCount = 0 }) {
+  return (
+    <nav className="tabbar" aria-label="Navigation principale">
+      <button type="button" className="tab" aria-current={activeView === 'dashboard' ? 'page' : undefined} onClick={() => onNavigate('dashboard')}>
+        <Icon name="calendar" size={21} />Planning
+      </button>
+      <button type="button" className="tab" aria-current={activeView === 'camera' ? 'page' : undefined} onClick={() => onNavigate('camera')}>
+        <Icon name="camera" size={21} />Caméras
+      </button>
+      <button type="button" className="tab tab--cta" onClick={() => onReserve(null)} aria-label="Réserver un créneau">
+        <span className="tab__fab"><Icon name="plus" size={22} stroke={2.2} /></span>
+      </button>
+      <button type="button" className="tab" onClick={onOpenMyReservations}>
+        <Icon name="history" size={21} />Mes résas
+        {myUpcomingCount > 0 && <span className="tab__badge tnum">{myUpcomingCount}</span>}
+      </button>
+      <button type="button" className="tab" onClick={onOpenStats}>
+        <Icon name="chart" size={21} />Stats
+      </button>
+    </nav>
   );
 }

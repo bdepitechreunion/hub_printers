@@ -1,0 +1,138 @@
+/* Kiosque : écran TV plein écran, toujours sombre, lisible à plusieurs mètres. */
+.kiosk {
+  height: 100vh; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(1200px 500px at 12% -10%, rgba(91, 63, 217, 0.22), transparent 60%),
+    radial-gradient(900px 400px at 95% -20%, rgba(255, 122, 142, 0.12), transparent 60%),
+    var(--bg);
+  color: var(--fg);
+  --k-gap: clamp(10px, 0.8vw, 18px);
+}
+
+/* En-tête */
+.kiosk__head {
+  flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: clamp(12px, 1.2vw, 24px) clamp(16px, 1.6vw, 32px) clamp(8px, 0.8vw, 16px);
+}
+.kiosk__brand { display: flex; align-items: center; gap: clamp(12px, 1vw, 20px); min-width: 0; }
+.kiosk__logo { width: clamp(44px, 3.4vw, 68px); height: clamp(44px, 3.4vw, 68px); border-radius: 24%; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+.kiosk__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.6vw, 32px); letter-spacing: -0.02em; line-height: 1; }
+.kiosk__date { font-size: clamp(12px, 0.85vw, 17px); color: var(--fg-muted); margin-top: 6px; }
+.kiosk__date::first-letter { text-transform: uppercase; }
+.kiosk__meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.kiosk__clock {
+  font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums;
+  font-size: clamp(44px, 4.6vw, 96px); letter-spacing: -0.03em; line-height: 1;
+}
+.kiosk__clock-sep { animation: tk-blink 2s steps(1) infinite; opacity: 0.6; }
+.kiosk__right { display: flex; justify-content: flex-end; }
+
+.kiosk-summary { display: inline-flex; gap: 8px; }
+.kiosk-summary .pill { height: clamp(24px, 1.6vw, 32px); font-size: clamp(11px, 0.75vw, 15px); padding: 0 12px 0 10px; }
+
+.ws-status {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: clamp(24px, 1.6vw, 32px); padding: 0 12px; border-radius: var(--r-full);
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  font-size: clamp(11px, 0.75vw, 15px); font-weight: 550; color: var(--fg-muted);
+  transition: background 0.4s, border-color 0.4s;
+}
+.ws-status .dot { --c-dot: var(--ws); }
+.ws-status--flash { background: color-mix(in srgb, var(--ws) 18%, transparent); border-color: var(--ws); }
+.ws-status--connecting .dot { animation: tk-blink 1.4s ease-in-out infinite; }
+
+/* QR */
+.kiosk-qr { display: flex; align-items: center; gap: clamp(12px, 1vw, 22px); }
+.kiosk-qr__text { text-align: right; }
+.kiosk-qr__title { font-family: var(--font-display); font-weight: 650; font-size: clamp(15px, 1.15vw, 24px); letter-spacing: -0.01em; }
+.kiosk-qr__sub { font-size: clamp(12px, 0.8vw, 16px); color: var(--fg-muted); margin-top: 4px; }
+.kiosk-qr__sub strong { color: var(--fg); font-weight: 600; }
+.kiosk-qr__code {
+  width: var(--qr); height: var(--qr); padding: 8px; box-sizing: content-box;
+  background: #fff; border-radius: 14px; flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(142, 107, 255, 0.35), 0 10px 30px rgba(0,0,0,0.45);
+}
+.kiosk-qr__code svg { width: 100%; height: 100%; }
+
+/* Grille des imprimantes */
+.kiosk__grid {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--k-gap);
+  padding: 0 clamp(12px, 1.2vw, 24px) clamp(12px, 1.2vw, 24px);
+}
+.kiosk__loading { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; color: var(--fg-subtle); font-size: 20px; }
+
+/* Carte imprimante */
+.kcard {
+  --k-accent: var(--fg-subtle);
+  position: relative; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--k-accent) 9%, var(--surface)) 0%, var(--surface) 34%);
+  border: 1px solid var(--border); border-radius: clamp(14px, 1.1vw, 22px);
+}
+.kcard::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--k-accent);
+  box-shadow: 0 0 24px var(--k-accent);
+}
+.kcard__head { padding: clamp(12px, 1vw, 20px) clamp(14px, 1.1vw, 22px) 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kcard__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.55vw, 32px); letter-spacing: -0.01em; line-height: 1.05; }
+.kcard__model { font-size: clamp(10.5px, 0.7vw, 14px); color: var(--fg-subtle); white-space: nowrap; }
+
+.kcard__status { padding: clamp(10px, 0.8vw, 16px) clamp(14px, 1.1vw, 22px) clamp(12px, 0.9vw, 18px); border-bottom: 1px solid var(--border); }
+.kcard__state-row { display: flex; align-items: center; gap: clamp(10px, 0.8vw, 16px); }
+.kcard__state { font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 1.35vw, 28px); letter-spacing: -0.015em; line-height: 1.1; color: var(--k-accent); }
+.kcard__detail { font-size: clamp(12px, 0.85vw, 17px); color: var(--fg-muted); margin-top: 4px; line-height: 1.35; }
+.kcard__detail strong { color: var(--fg); font-weight: 650; }
+.kcard__eta { font-family: var(--font-display); font-weight: 600; font-size: clamp(14px, 1vw, 20px); color: var(--fg); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.kcard__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kcard__chips .chip { height: clamp(22px, 1.4vw, 28px); font-size: clamp(11px, 0.72vw, 14px); padding: 0 9px; background: rgba(255,255,255,0.06); color: var(--fg-muted); }
+.kcard__icon {
+  width: clamp(44px, 3.4vw, 64px); height: clamp(44px, 3.4vw, 64px); border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--k-accent) 16%, transparent); color: var(--k-accent);
+}
+.kcard__ams { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.kcard__ams .eyebrow { font-size: clamp(9.5px, 0.6vw, 12px); }
+.kcard__ams .swatch { width: clamp(18px, 1.25vw, 26px); height: clamp(18px, 1.25vw, 26px); }
+.kcard__ams .swatch--active { outline-color: #fff; }
+.kcard .ring { --ring-track: rgba(255,255,255,0.08); }
+
+/* Frise verticale des 10 prochaines heures */
+.ktl { position: relative; flex: 1; min-height: 0; margin: clamp(6px, 0.5vw, 10px) clamp(8px, 0.6vw, 12px) clamp(8px, 0.6vw, 12px); }
+.ktl__now {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--now); z-index: 4;
+  box-shadow: 0 0 12px var(--now);
+}
+.ktl__now::before { content: ''; position: absolute; left: 0; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--now); }
+.ktl__hour { position: absolute; left: 0; right: 0; z-index: 1; }
+.ktl__hour-line { height: 1px; background: var(--border); margin-left: clamp(40px, 2.8vw, 56px); }
+.ktl__hour-label {
+  position: absolute; top: -0.65em; left: 0; width: clamp(36px, 2.6vw, 52px);
+  font-size: clamp(11px, 0.75vw, 15px); font-weight: 600; color: var(--fg-subtle); font-variant-numeric: tabular-nums;
+}
+.kslot {
+  --s-accent: rgba(255,255,255,0.4);
+  position: absolute; left: clamp(40px, 2.8vw, 56px); right: 0; z-index: 2;
+  min-height: 22px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  padding: 4px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--s-accent) 14%, var(--surface-2));
+  border-left: 4px solid var(--s-accent);
+}
+.kslot--live { --s-accent: var(--slot-live, var(--st-printing-dot)); background: color-mix(in srgb, var(--s-accent) 24%, var(--surface-2)); }
+.kslot--maint {
+  --s-accent: var(--st-maintenance-dot);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--s-accent) 18%, var(--surface-2)) 0 8px, color-mix(in srgb, var(--s-accent) 10%, var(--surface-2)) 8px 16px);
+}
+.kslot__name { font-size: clamp(11px, 0.78vw, 16px); font-weight: 600; color: var(--fg-muted); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kslot__time { font-family: var(--font-display); font-size: clamp(13px, 1vw, 21px); font-weight: 650; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.kslot--live .kslot__time { color: var(--s-accent); }
+.kslot__live { font-size: clamp(9.5px, 0.62vw, 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-accent); }
+.kslot--tiny { flex-direction: row; align-items: center; gap: 8px; padding: 0 8px; }
+.kslot--tiny .kslot__time { font-size: clamp(11px, 0.72vw, 14px); }
+.ktl__free {
+  position: absolute; left: clamp(40px, 2.8vw, 56px); right: 0; top: 18%;
+  text-align: center; color: var(--fg-subtle); font-size: clamp(12px, 0.8vw, 16px);
+}

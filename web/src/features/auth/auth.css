@@ -1,0 +1,66 @@
+/* Écran de connexion : panneau de marque + carte GitHub. */
+.auth {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--bg);
+}
+.auth__brand {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-10);
+  padding: clamp(32px, 5vw, 72px);
+  color: #F3F1FF;
+  background:
+    radial-gradient(600px 380px at 85% 15%, rgba(142, 107, 255, 0.45), transparent 65%),
+    radial-gradient(520px 360px at 10% 95%, rgba(255, 122, 142, 0.28), transparent 65%),
+    linear-gradient(160deg, #26214A 0%, #0C0B16 100%);
+}
+/* Trame isométrique discrète (couches d'impression) */
+.auth__brand::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
+  background-image:
+    repeating-linear-gradient(30deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(150deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 34px);
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
+}
+.auth__brand > * { position: relative; }
+.auth__logo-row { display: flex; align-items: center; gap: 12px; }
+.auth__logo-row img { width: 40px; height: 40px; border-radius: 11px; }
+.auth__logo-row span { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+.auth__hero-logo { width: clamp(120px, 14vw, 200px); height: auto; border-radius: 22%; box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); }
+.auth__headline { font-size: clamp(30px, 3.4vw, 52px); line-height: 1.05; letter-spacing: -0.035em; max-width: 14ch; }
+.auth__headline em {
+  font-style: normal; background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.auth__lead { font-size: var(--fs-md); color: rgba(243, 241, 255, 0.72); max-width: 42ch; margin-top: var(--sp-4); }
+.auth__features { display: flex; flex-wrap: wrap; gap: 8px; }
+.auth__feature {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 12px; border-radius: var(--r-full);
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+  font-size: var(--fs-xs); font-weight: 550; color: rgba(243, 241, 255, 0.85);
+}
+
+.auth__panel { display: flex; align-items: center; justify-content: center; padding: var(--sp-8) var(--sp-6); }
+.auth__card { width: min(400px, 100%); }
+.auth__title { font-size: var(--fs-2xl); letter-spacing: -0.03em; }
+.auth__text { font-size: var(--fs-base); color: var(--fg-muted); margin: 10px 0 var(--sp-6); line-height: 1.55; }
+.auth__text strong { color: var(--fg); font-weight: 650; }
+.btn--github { background: #17142B; color: #fff; }
+.btn--github:hover:not(:disabled) { background: #26214A; }
+[data-theme="dark"] .btn--github { background: #F3F1FF; color: #17142B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn--github { background: #F3F1FF; color: #17142B; } }
+.auth__error { margin-top: var(--sp-3); }
+.auth__note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-xs); color: var(--fg-subtle); margin-top: var(--sp-4); line-height: 1.45; }
+.auth__install {
+  margin-top: var(--sp-6); padding-top: var(--sp-5); border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  font-size: var(--fs-sm); color: var(--fg-muted);
+}
+
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .auth__brand { gap: var(--sp-6); padding: calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-5) var(--sp-8); }
+  .auth__hero-logo, .auth__features { display: none; }
+  .auth__panel { align-items: flex-start; padding: var(--sp-8) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom)); }
+}

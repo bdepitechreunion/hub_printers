@@ -8,8 +8,8 @@ import {
 } from './lib/schedule.js';
 import { isPrintingState, mergePrinterStatus, normalizeRemainingMinutes } from './lib/telemetry.js';
 import { NOW_FIXED, elapsedMin, fmtDuration, fmtRelativeFuture, fmtTime } from './lib/time.js';
-import { theme } from './lib/theme.js';
 import { useAuth } from './hooks/useAuth.js';
+import { applyColorScheme, useColorScheme } from './hooks/useColorScheme.js';
 import { useMaintenance } from './hooks/useMaintenance.js';
 import { useCameraTelemetry, usePrinterTelemetry } from './hooks/usePrinterTelemetry.js';
 import { useReservationReminders } from './hooks/useReservationReminders.js';
@@ -17,7 +17,7 @@ import { useReservations } from './hooks/useReservations.js';
 import { useRoute } from './hooks/useRoute.js';
 
 import { NotificationToast } from './components/NotificationToast.jsx';
-import { AppHeader } from './layout/AppHeader.jsx';
+import { AppHeader, SearchField, TabBar } from './layout/AppHeader.jsx';
 import { AdminOverlay } from './features/admin/AdminOverlay.jsx';
 import { LoginScreen } from './features/auth/AuthScreens.jsx';
 import { InstallAppModal } from './features/install/InstallAppModal.jsx';
@@ -74,6 +74,13 @@ export default function App() {
   const [statsOpen, setStatsOpen] = React.useState(false);
   const [installOpen, setInstallOpen] = React.useState(false);
   const [cameraFocusId, setCameraFocusId] = React.useState(null);
+  const [themePref, setThemePref] = useColorScheme();
+  const closeNotif = React.useCallback(() => setNotif(null), []);
+
+  // Le kiosque est toujours en sombre, quelle que soit la préférence de l'appareil.
+  React.useEffect(() => {
+    if (IS_KIOSK) applyColorScheme('dark');
+  }, [themePref]);
 
   // '/camera' et '/camera/' : un hébergeur statique ajoute souvent le slash final.
   const isPublicCameraRoute = !IS_KIOSK && pathname.replace(/\/$/, '') === ROUTES.camera;
@@ -244,38 +251,24 @@ export default function App() {
 
   if (IS_KIOSK) {
     return (
-      <>
-        <KioskView reservations={reservationsForDisplay} loading={loadingReservations} maintenanceMap={maintenanceMap} wsStatus={wsStatus} telemetryMap={telemetryMap} />
-      </>
+      <KioskView reservations={reservationsForDisplay} loading={loadingReservations} maintenanceMap={maintenanceMap} wsStatus={wsStatus} telemetryMap={telemetryMap} />
     );
   }
 
   if (authLoading && !isPublicCameraRoute) {
     return (
-      <div style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: display.dark ? '#000' : '#fafafa', color: theme(display.dark).fg,
-        fontSize: 13, opacity: 0.5,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
-      }}>
+      <div className="splash" role="status">
+        <img src="/icon.svg" alt="" />
         Chargement…
       </div>
     );
   }
 
   if (!me && !isPublicCameraRoute) {
-    return (
-      <>
-        <LoginScreen dark={display.dark} />
-      </>
-    );
+    return <LoginScreen />;
   }
 
   // ── Application principale ──────────────────────────────────────────────
-
-  const bg = display.dark ? '#0a0a0a' : '#fafafa';
-  const fg = theme(display.dark).fg;
-  const sub = theme(display.dark).sub;
 
   const printerStatus = Object.fromEntries(
     PRINTERS.map(p => [p.id, mergePrinterStatus(
@@ -293,51 +286,58 @@ export default function App() {
     myUpcomingCount: me ? reservationsForDisplay.filter(r => r.login === me.login && r.startMin + r.durationMin > 0).length : 0,
     todayCount: reservationsForDisplay.filter(r => r.startMin + r.durationMin > 0 && r.startMin < 24 * 60).length,
     printingCount: PRINTERS.filter(p => ['printing', 'soon_available'].includes(printerStatus[p.id].state)).length,
-    availableCount: PRINTERS.filter(p => ['available', 'soon_unavailable'].includes(printerStatus[p.id].state)).length,
+    availableCount: PRINTERS.filter(p => !maintenanceMap[p.id] && ['available', 'soon_unavailable'].includes(printerStatus[p.id].state)).length,
   };
 
-  return (
-    <div style={{
-      minHeight: '100vh', background: bg, color: fg,
-      fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif',
-      letterSpacing: '-0.005em',
-    }}>
+  const goTo = (view) => navigate(view === 'camera' ? ROUTES.camera : ROUTES.home);
 
+  return (
+    <div className="app">
       <AppHeader
         me={me}
-        dark={display.dark}
         activeView={activeView}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        stats={headerStats}
+        myUpcomingCount={headerStats.myUpcomingCount}
         onOpenStats={() => setStatsOpen(true)}
         onOpenMyReservations={() => setMyResOpen(true)}
-        onToggleView={() => navigate(activeView === 'camera' ? ROUTES.home : ROUTES.camera)}
+        onNavigate={goTo}
         onOpenAdmin={() => setAdminPanelOpen(true)}
         onReserve={openReserve}
         onLogout={handleLogout}
         onOpenInstall={() => setInstallOpen(true)}
+        themePref={themePref}
+        onThemeChange={setThemePref}
       />
 
-      <main style={{ padding: '24px 24px 80px' }}>
-        <div style={{ marginBottom: 20, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
+      <main className="page">
+        <div className="page-head">
           <div>
-            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }}>
-              {activeView === 'camera' ? 'Caméras' : 'Files d\'attente'}
+            <h1 className="page-head__title">
+              {activeView === 'camera' ? 'Caméras en direct' : 'Planning des imprimantes'}
             </h1>
-            <div style={{ fontSize: 13, color: sub, marginTop: 4 }}>
+            <p className="page-head__sub">
               {activeView === 'camera'
-                ? 'Diffusion en direct des imprimantes en cours d\'impression'
-                : `${PRINTERS.length} imprimantes · cliquez sur un créneau libre pour réserver, ou sur l'en-tête d'une imprimante pour voir le détail`}
-            </div>
+                ? `${activeCameraPrinters.length} imprimante${activeCameraPrinters.length > 1 ? 's' : ''} en cours d'impression. Les images se rafraîchissent toutes seules.`
+                : 'Touche un créneau libre pour réserver, ou le nom d\'une imprimante pour voir le détail.'}
+            </p>
           </div>
-          <div style={{ fontSize: 11.5, color: sub, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'oklch(0.65 0.22 25)' }} />
-            <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <div className="page-head__side">
+            <span className="stat-chip"><span className="dot st-available" /><strong>{headerStats.availableCount}</strong>disponible{headerStats.availableCount > 1 ? 's' : ''}</span>
+            <span className="stat-chip"><span className="dot st-printing dot--pulse" /><strong>{headerStats.printingCount}</strong>en impression</span>
+            <span className="stat-chip"><strong>{headerStats.todayCount}</strong>réservation{headerStats.todayCount > 1 ? 's' : ''} sur 24 h</span>
+            <span className="now-chip tnum">
+              <span className="dot" />
               {NOW_FIXED.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
         </div>
+
+        {activeView === 'dashboard' && me && (
+          <div className="page-search">
+            <SearchField value={searchQuery} onChange={setSearchQuery} block />
+          </div>
+        )}
 
         {activeView === 'dashboard' ? (
           <DashboardView
@@ -361,11 +361,20 @@ export default function App() {
             selectedPrinterId={cameraFocusId}
             onSelectPrinter={setCameraFocusId}
             onClearSelection={() => setCameraFocusId(null)}
-            dark={display.dark}
           />
         )}
       </main>
 
+      {me && (
+        <TabBar
+          activeView={activeView}
+          onNavigate={goTo}
+          onReserve={openReserve}
+          onOpenMyReservations={() => setMyResOpen(true)}
+          onOpenStats={() => setStatsOpen(true)}
+          myUpcomingCount={headerStats.myUpcomingCount}
+        />
+      )}
 
       {me && (
         <>
@@ -376,7 +385,6 @@ export default function App() {
             defaultPrinterId={reserveDefaultPrinter}
             reservations={reservationsForDisplay}
             slotSize={display.slotSize}
-            dark={display.dark}
             reservationCount24h={myReservationCount24h}
             reservationLimit={RESERVATION_LIMIT_24H}
           />
@@ -387,7 +395,6 @@ export default function App() {
             reservations={reservations}
             me={me}
             onCancel={handleCancel}
-            dark={display.dark}
           />
 
           <PrinterDetailPanel
@@ -398,7 +405,6 @@ export default function App() {
             me={me}
             onReserve={(id) => { setDetailPrinterId(null); openReserve(id); }}
             onCancel={handleCancel}
-            dark={display.dark}
             telemetry={detailPrinterId ? (telemetryMap[detailPrinterId] || null) : null}
             maintenance={detailPrinterId ? (maintenanceMap[detailPrinterId] || null) : null}
             onClaimRunningPrint={handleClaimRunningPrint}
@@ -409,7 +415,6 @@ export default function App() {
       {me?.isAdmin && adminPanelOpen && (
         <AdminOverlay
           key={me.login}
-          dark={display.dark}
           onClose={() => setAdminPanelOpen(false)}
           reservations={reservations}
           me={me}
@@ -426,12 +431,11 @@ export default function App() {
         open={statsOpen}
         onClose={() => setStatsOpen(false)}
         reservations={reservations}
-        dark={display.dark}
       />
 
-      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} dark={display.dark} />
+      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} />
 
-      <NotificationToast notif={notif} onClose={() => setNotif(null)} dark={display.dark} />
+      <NotificationToast notif={notif} onClose={closeNotif} />
     </div>
   );
 }

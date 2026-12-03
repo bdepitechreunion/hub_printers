@@ -1,0 +1,219 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Tokens Tek3D - couleurs, typo, espacements, rayons, ombres.
+   Palette tirée du logo : fond indigo profond, cube pêche / rose / violet.
+   Clair par défaut, sombre via prefers-color-scheme ou [data-theme="dark"].
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Marque (fixe, quel que soit le thème) */
+  --brand-ink: #26214A;
+  --brand-night: #0C0B16;
+  --brand-peach: #FFAE6B;
+  --brand-peach-light: #FFD29A;
+  --brand-rose: #E0436B;
+  --brand-rose-light: #FF7A8E;
+  --brand-violet: #5B3FD9;
+  --brand-violet-light: #8E6BFF;
+  --brand-gradient: linear-gradient(135deg, #FFAE6B 0%, #FF7A8E 45%, #8E6BFF 100%);
+
+  /* Typo */
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', var(--font-sans);
+  --fs-2xs: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+  --lh-tight: 1.15;
+  --lh-base: 1.5;
+
+  /* Espacements (base 4) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --gutter: 24px;
+
+  /* Rayons */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-full: 999px;
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* Hauteurs de structure */
+  --header-h: 60px;
+  --tabbar-h: 64px;
+
+  /* ── Thème clair ───────────────────────────────────────────── */
+  color-scheme: light;
+  --bg: #F5F4FA;
+  --bg-elevated: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F1EFF8;
+  --surface-3: #E8E5F3;
+  --surface-hover: #F6F5FB;
+  --surface-raised: #FFFFFF;
+  --av-s: 60%; --av-bg-l: 92%; --av-fg-l: 32%;
+  --swatch-ring: rgba(23, 20, 43, 0.16);
+  --border: rgba(38, 33, 74, 0.09);
+  --border-strong: rgba(38, 33, 74, 0.17);
+  --fg: #17142B;
+  --fg-muted: #57536F;
+  --fg-subtle: #8B87A3;
+  --fg-on-brand: #FFFFFF;
+
+  --accent: #5B3FD9;
+  --accent-hover: #4C31C7;
+  --accent-soft: rgba(91, 63, 217, 0.09);
+  --accent-soft-strong: rgba(91, 63, 217, 0.16);
+  --accent-fg: #4A2FC4;
+  --now: #E0436B;
+  --focus-ring: 0 0 0 3px rgba(91, 63, 217, 0.28);
+
+  --overlay: rgba(23, 20, 43, 0.38);
+  --header-bg: rgba(245, 244, 250, 0.82);
+  --shadow-sm: 0 1px 2px rgba(23, 20, 43, 0.05), 0 1px 1px rgba(23, 20, 43, 0.03);
+  --shadow-md: 0 4px 14px rgba(23, 20, 43, 0.07), 0 1px 3px rgba(23, 20, 43, 0.05);
+  --shadow-lg: 0 24px 64px rgba(23, 20, 43, 0.18), 0 4px 12px rgba(23, 20, 43, 0.06);
+
+  /* Statuts : texte (fg), fond doux (bg), point (dot) */
+  --st-available: #15803D;        --st-available-bg: #E6F6EC;   --st-available-dot: #22C55E;
+  --st-printing: #B45309;         --st-printing-bg: #FFF1E2;    --st-printing-dot: #F59E42;
+  --st-soon_available: #1D5FB4;   --st-soon_available-bg: #E7F0FC; --st-soon_available-dot: #4A90E2;
+  --st-soon_unavailable: #8A6100; --st-soon_unavailable-bg: #FDF4D8; --st-soon_unavailable-dot: #E5B023;
+  --st-reserved: #4A2FC4;         --st-reserved-bg: #EEEAFD;    --st-reserved-dot: #7C5CFF;
+  --st-paused: #1D5FB4;           --st-paused-bg: #E7F0FC;      --st-paused-dot: #4A90E2;
+  --st-maintenance: #B4410F;      --st-maintenance-bg: #FDEDE4; --st-maintenance-dot: #F0743A;
+  --st-error: #B91C3C;            --st-error-bg: #FDE8EC;       --st-error-dot: #E0436B;
+  --st-offline: #6B6782;          --st-offline-bg: #EFEEF4;     --st-offline-dot: #A3A0B8;
+
+  --danger: #C0264B;
+  --danger-bg: #FDECEF;
+  --danger-border: rgba(192, 38, 75, 0.22);
+  --success: #15803D;
+  --success-bg: #E6F6EC;
+  --warning: #A15C07;
+  --warning-bg: #FFF3DF;
+}
+
+/* ── Thème sombre ──────────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0C0B16;
+    --bg-elevated: #17152C;
+    --surface: #141227;
+    --surface-2: #1C1936;
+    --surface-3: #252146;
+    --surface-hover: #1A1832;
+    --surface-raised: #2C2852;
+    --av-s: 45%; --av-bg-l: 26%; --av-fg-l: 82%;
+    --swatch-ring: rgba(243, 241, 255, 0.24);
+    --border: rgba(226, 222, 255, 0.08);
+    --border-strong: rgba(226, 222, 255, 0.16);
+    --fg: #F3F1FF;
+    --fg-muted: #ADA8CC;
+    --fg-subtle: #77729A;
+    --accent: #8E6BFF;
+    --accent-hover: #A084FF;
+    --accent-soft: rgba(142, 107, 255, 0.13);
+    --accent-soft-strong: rgba(142, 107, 255, 0.22);
+    --accent-fg: #B7A3FF;
+    --now: #FF7A8E;
+    --focus-ring: 0 0 0 3px rgba(142, 107, 255, 0.38);
+    --overlay: rgba(4, 3, 10, 0.62);
+    --header-bg: rgba(12, 11, 22, 0.8);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(226, 222, 255, 0.06);
+
+    --st-available: #5EDC8C;        --st-available-bg: rgba(34, 197, 94, 0.14);   --st-available-dot: #34D27A;
+    --st-printing: #FFB867;         --st-printing-bg: rgba(255, 174, 107, 0.14);  --st-printing-dot: #FFAE6B;
+    --st-soon_available: #8CBCFF;   --st-soon_available-bg: rgba(74, 144, 226, 0.16); --st-soon_available-dot: #6AA8F5;
+    --st-soon_unavailable: #F5CF5B; --st-soon_unavailable-bg: rgba(229, 176, 35, 0.14); --st-soon_unavailable-dot: #E5B023;
+    --st-reserved: #B7A3FF;         --st-reserved-bg: rgba(142, 107, 255, 0.16);  --st-reserved-dot: #8E6BFF;
+    --st-paused: #8CBCFF;           --st-paused-bg: rgba(74, 144, 226, 0.16);     --st-paused-dot: #6AA8F5;
+    --st-maintenance: #FF9A66;      --st-maintenance-bg: rgba(240, 116, 58, 0.15); --st-maintenance-dot: #F0743A;
+    --st-error: #FF8FA3;            --st-error-bg: rgba(224, 67, 107, 0.17);      --st-error-dot: #FF5C7F;
+    --st-offline: #8F8AAE;          --st-offline-bg: rgba(255, 255, 255, 0.06);   --st-offline-dot: #6E6A8C;
+
+    --danger: #FF7A8E;
+    --danger-bg: rgba(224, 67, 107, 0.14);
+    --danger-border: rgba(255, 122, 142, 0.28);
+    --success: #5EDC8C;
+    --success-bg: rgba(34, 197, 94, 0.14);
+    --warning: #F5C25B;
+    --warning-bg: rgba(229, 176, 35, 0.14);
+  }
+}
+
+/* Thème sombre forcé (choix utilisateur, kiosque). Mêmes valeurs que ci-dessus. */
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0C0B16;
+  --bg-elevated: #17152C;
+  --surface: #141227;
+  --surface-2: #1C1936;
+  --surface-3: #252146;
+  --surface-hover: #1A1832;
+    --surface-raised: #2C2852;
+    --av-s: 45%; --av-bg-l: 26%; --av-fg-l: 82%;
+    --swatch-ring: rgba(243, 241, 255, 0.24);
+  --border: rgba(226, 222, 255, 0.08);
+  --border-strong: rgba(226, 222, 255, 0.16);
+  --fg: #F3F1FF;
+  --fg-muted: #ADA8CC;
+  --fg-subtle: #77729A;
+  --accent: #8E6BFF;
+  --accent-hover: #A084FF;
+  --accent-soft: rgba(142, 107, 255, 0.13);
+  --accent-soft-strong: rgba(142, 107, 255, 0.22);
+  --accent-fg: #B7A3FF;
+  --now: #FF7A8E;
+  --focus-ring: 0 0 0 3px rgba(142, 107, 255, 0.38);
+  --overlay: rgba(4, 3, 10, 0.62);
+  --header-bg: rgba(12, 11, 22, 0.8);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(226, 222, 255, 0.06);
+
+  --st-available: #5EDC8C;        --st-available-bg: rgba(34, 197, 94, 0.14);   --st-available-dot: #34D27A;
+  --st-printing: #FFB867;         --st-printing-bg: rgba(255, 174, 107, 0.14);  --st-printing-dot: #FFAE6B;
+  --st-soon_available: #8CBCFF;   --st-soon_available-bg: rgba(74, 144, 226, 0.16); --st-soon_available-dot: #6AA8F5;
+  --st-soon_unavailable: #F5CF5B; --st-soon_unavailable-bg: rgba(229, 176, 35, 0.14); --st-soon_unavailable-dot: #E5B023;
+  --st-reserved: #B7A3FF;         --st-reserved-bg: rgba(142, 107, 255, 0.16);  --st-reserved-dot: #8E6BFF;
+  --st-paused: #8CBCFF;           --st-paused-bg: rgba(74, 144, 226, 0.16);     --st-paused-dot: #6AA8F5;
+  --st-maintenance: #FF9A66;      --st-maintenance-bg: rgba(240, 116, 58, 0.15); --st-maintenance-dot: #F0743A;
+  --st-error: #FF8FA3;            --st-error-bg: rgba(224, 67, 107, 0.17);      --st-error-dot: #FF5C7F;
+  --st-offline: #8F8AAE;          --st-offline-bg: rgba(255, 255, 255, 0.06);   --st-offline-dot: #6E6A8C;
+
+  --danger: #FF7A8E;
+  --danger-bg: rgba(224, 67, 107, 0.14);
+  --danger-border: rgba(255, 122, 142, 0.28);
+  --success: #5EDC8C;
+  --success-bg: rgba(34, 197, 94, 0.14);
+  --warning: #F5C25B;
+  --warning-bg: rgba(229, 176, 35, 0.14);
+}
+
+@media (max-width: 760px) {
+  :root { --gutter: 16px; --header-h: 56px; }
+}
