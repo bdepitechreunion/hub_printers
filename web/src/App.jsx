@@ -14,7 +14,6 @@ import { applyColorScheme, useColorScheme } from './hooks/useColorScheme.js';
 import { useMaintenance } from './hooks/useMaintenance.js';
 import { useCameraTelemetry, usePrinterTelemetry } from './hooks/usePrinterTelemetry.js';
 import { unsubscribeThisDevice, usePushNotifications } from './hooks/usePushNotifications.js';
-import { useReservationReminders } from './hooks/useReservationReminders.js';
 import { useReservations } from './hooks/useReservations.js';
 import { useRoute } from './hooks/useRoute.js';
 
@@ -98,7 +97,6 @@ export default function App() {
     ...buildMaintenanceSlots(PRINTERS, maintenanceMap, nowMin),
   ].sort((a, b) => a.startMin - b.startMin);
 
-  useReservationReminders(me, reservations);
   const push = usePushNotifications(me);
 
   // Toast in-app si un de mes créneaux commence dans les 30 min (au login).
@@ -392,7 +390,6 @@ export default function App() {
 
           <MyReservationsPanel
             push={push}
-            onOpenInstall={() => setInstallOpen(true)}
             open={myResOpen}
             onClose={() => setMyResOpen(false)}
             reservations={reservations}

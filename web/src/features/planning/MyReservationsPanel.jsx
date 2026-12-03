@@ -7,7 +7,7 @@ import { Overlay, SectionHead } from '../../components/Overlay.jsx';
 import { PushToggle } from '../../components/PushToggle.jsx';
 import './planning.css';
 
-export function MyReservationsPanel({ open, onClose, reservations, me, onCancel, push, onOpenInstall }) {
+export function MyReservationsPanel({ open, onClose, reservations, me, onCancel, push }) {
   if (!open) return null;
 
   const mine = reservations.filter(r => r.login === me.login);
@@ -23,7 +23,7 @@ export function MyReservationsPanel({ open, onClose, reservations, me, onCancel,
       subtitle={`${upcoming.length} à venir · ${past.length} dans l'historique`}
     >
       {push && push.status !== 'unsupported' && (
-        <div className="push-card"><PushToggle push={push} onInstall={onOpenInstall} /></div>
+        <div className="push-card"><PushToggle push={push} /></div>
       )}
 
       <section>

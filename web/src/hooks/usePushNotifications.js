@@ -1,7 +1,7 @@
 import React from 'react';
 import { deletePushSubscription, savePushSubscription } from '../api/push.js';
 import { PUSH_PUBLIC_KEY } from '../config.js';
-import { detectPlatform, isStandalone } from './useInstallPrompt.js';
+import { isStandalone } from './useInstallPrompt.js';
 
 const SUPPORTED = typeof window !== 'undefined'
   && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -28,8 +28,9 @@ export async function unsubscribeThisDevice() {
 }
 
 /**
- * Notifications push de l'appareil courant.
- * status : 'unsupported' | 'install' (iPhone : installer l'app d'abord) | 'denied' | 'off' | 'on' | 'busy'
+ * Notifications push de l'appareil courant, uniquement dans l'app installée (PWA) :
+ * dans un onglet de navigateur, status reste 'unsupported' et rien n'est affiché.
+ * status : 'unsupported' | 'denied' | 'off' | 'on' | 'busy'
  */
 export function usePushNotifications(me) {
   const [status, setStatus] = React.useState('busy');
@@ -39,8 +40,7 @@ export function usePushNotifications(me) {
     let alive = true;
     (async () => {
       if (!me) return;
-      if (detectPlatform() === 'ios' && !isStandalone()) { setStatus('install'); return; }
-      if (!SUPPORTED) { setStatus('unsupported'); return; }
+      if (!isStandalone() || !SUPPORTED) { setStatus('unsupported'); return; }
       // Le service worker n'est enregistré qu'en production (voir main.jsx).
       const reg = await navigator.serviceWorker.getRegistration();
       if (!alive) return;

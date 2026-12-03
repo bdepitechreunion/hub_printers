@@ -158,9 +158,9 @@ function AccountMenu({ me, onLogout, onOpenInstall, onOpenAdmin, themePref, onTh
             </div>
           )}
 
-          {push && (
+          {push && push.status !== 'unsupported' && (
             <div className="menu__group">
-              <PushToggle push={push} onInstall={run(onOpenInstall)} />
+              <PushToggle push={push} />
             </div>
           )}
 
