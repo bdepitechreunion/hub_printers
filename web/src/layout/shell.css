@@ -71,16 +71,6 @@
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-5); flex-wrap: wrap; }
 .page-head__title { font-size: var(--fs-2xl); letter-spacing: -0.03em; }
 .page-head__sub { font-size: var(--fs-sm); color: var(--fg-muted); margin-top: 6px; max-width: 640px; }
-.page-head__side { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.stat-chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 34px; padding: 0 12px; border-radius: var(--r-full);
-  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
-  font-size: var(--fs-xs); color: var(--fg-muted); white-space: nowrap;
-}
-.stat-chip strong { font-family: var(--font-mono); font-size: var(--fs-base); color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
-.now-chip { color: var(--fg-muted); font-size: var(--fs-xs); display: inline-flex; align-items: center; gap: 8px; text-transform: capitalize; }
-.now-chip .dot { --c-dot: var(--now); }
 .page-search { display: none; margin-bottom: var(--sp-4); }
 
 /* ── Barre d'onglets mobile ──────────────────────────────────────────── */
@@ -97,9 +87,6 @@
   .page { padding-top: var(--sp-4); padding-bottom: calc(var(--tabbar-h) + var(--sp-8) + env(safe-area-inset-bottom)); }
   .page-head { margin-bottom: var(--sp-4); align-items: flex-start; }
   .page-head__title { font-size: var(--fs-xl); }
-  .page-head__side { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter); width: calc(100% + 2 * var(--gutter)); }
-  .page-head__side::-webkit-scrollbar { display: none; }
-  .now-chip { display: none; }
 
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;

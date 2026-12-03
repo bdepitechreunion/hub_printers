@@ -2,6 +2,7 @@ import React from 'react';
 import { Avatar } from '../components/Avatar.jsx';
 import { Btn } from '../components/Button.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { LiveStatus } from '../components/LiveStatus.jsx';
 import { isStandalone } from '../hooks/useInstallPrompt.js';
 import './shell.css';
 
@@ -54,7 +55,7 @@ export function ViewSwitch({ activeView, onNavigate }) {
 export function AppHeader({
   me, activeView, searchQuery, onSearchChange, myUpcomingCount = 0,
   onOpenStats, onOpenMyReservations, onNavigate, onOpenAdmin, onReserve, onLogout, onOpenInstall,
-  themePref, onThemeChange,
+  themePref, onThemeChange, wsStatus,
 }) {
   return (
     <header className="header">
@@ -67,6 +68,8 @@ export function AppHeader({
       )}
 
       <div className="header__spacer" />
+
+      {wsStatus && <LiveStatus status={wsStatus} hideLabelOnMobile />}
 
       {me ? (
         <div className="header__actions">

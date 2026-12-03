@@ -341,3 +341,15 @@ textarea.field { resize: none; line-height: 1.45; }
 .tag { font-family: var(--font-mono); }
 .tag::before { content: '<'; color: var(--tag-c, var(--underscore)); }
 .tag::after { content: '/>'; color: var(--tag-c, var(--underscore)); }
+
+/* Statut de la connexion temps réel : discret, pastille + libellé court */
+.live-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--fg-subtle); white-space: nowrap;
+}
+.live-status__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--st-offline-dot); flex-shrink: 0; transition: box-shadow 0.4s ease; }
+.live-status--connected .live-status__dot { background: var(--st-available-dot); }
+.live-status--error .live-status__dot { background: var(--st-error-dot); }
+.live-status--connecting .live-status__dot { background: var(--st-soon_unavailable-dot); animation: tk-blink 1.4s ease-in-out infinite; }
+.live-status--flash .live-status__dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--st-available-dot) 30%, transparent); }
+@media (max-width: 760px) { .live-status--compact .live-status__label { display: none; } }

@@ -7,7 +7,7 @@ import {
   buildLivePrintSlots, buildMaintenanceSlots, computePrinterStatus, findActiveReservation,
 } from './lib/schedule.js';
 import { isPrintingState, mergePrinterStatus, normalizeRemainingMinutes } from './lib/telemetry.js';
-import { NOW_FIXED, elapsedMin, fmtDuration, fmtRelativeFuture, fmtTime } from './lib/time.js';
+import { elapsedMin, fmtDuration, fmtRelativeFuture, fmtTime } from './lib/time.js';
 import { useAuth } from './hooks/useAuth.js';
 import { applyColorScheme, useColorScheme } from './hooks/useColorScheme.js';
 import { useMaintenance } from './hooks/useMaintenance.js';
@@ -282,12 +282,7 @@ export default function App() {
     isPrintingState(telemetryMap[p.id]?.state)
   );
 
-  const headerStats = {
-    myUpcomingCount: me ? reservationsForDisplay.filter(r => r.login === me.login && r.startMin + r.durationMin > 0).length : 0,
-    todayCount: reservationsForDisplay.filter(r => r.startMin + r.durationMin > 0 && r.startMin < 24 * 60).length,
-    printingCount: PRINTERS.filter(p => ['printing', 'soon_available'].includes(printerStatus[p.id].state)).length,
-    availableCount: PRINTERS.filter(p => !maintenanceMap[p.id] && ['available', 'soon_unavailable'].includes(printerStatus[p.id].state)).length,
-  };
+  const myUpcomingCount = me ? reservationsForDisplay.filter(r => r.login === me.login && r.startMin + r.durationMin > 0).length : 0;
 
   const goTo = (view) => navigate(view === 'camera' ? ROUTES.camera : ROUTES.home);
 
@@ -298,7 +293,7 @@ export default function App() {
         activeView={activeView}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        myUpcomingCount={headerStats.myUpcomingCount}
+        myUpcomingCount={myUpcomingCount}
         onOpenStats={() => setStatsOpen(true)}
         onOpenMyReservations={() => setMyResOpen(true)}
         onNavigate={goTo}
@@ -308,6 +303,7 @@ export default function App() {
         onOpenInstall={() => setInstallOpen(true)}
         themePref={themePref}
         onThemeChange={setThemePref}
+        wsStatus={wsStatus}
       />
 
       <main className="page">
@@ -321,15 +317,6 @@ export default function App() {
                 ? `${activeCameraPrinters.length} imprimante${activeCameraPrinters.length > 1 ? 's' : ''} en cours d'impression. Les images se rafraîchissent toutes seules.`
                 : 'Touche un créneau libre pour réserver, ou le nom d\'une imprimante pour voir le détail.'}
             </p>
-          </div>
-          <div className="page-head__side">
-            <span className="stat-chip"><span className="dot st-available" /><strong>{headerStats.availableCount}</strong>disponible{headerStats.availableCount > 1 ? 's' : ''}</span>
-            <span className="stat-chip"><span className="dot st-printing dot--pulse" /><strong>{headerStats.printingCount}</strong>en impression</span>
-            <span className="stat-chip"><strong>{headerStats.todayCount}</strong>réservation{headerStats.todayCount > 1 ? 's' : ''} sur 24 h</span>
-            <span className="now-chip tnum">
-              <span className="dot" />
-              {NOW_FIXED.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-            </span>
           </div>
         </div>
 
@@ -372,7 +359,7 @@ export default function App() {
           onReserve={openReserve}
           onOpenMyReservations={() => setMyResOpen(true)}
           onOpenStats={() => setStatsOpen(true)}
-          myUpcomingCount={headerStats.myUpcomingCount}
+          myUpcomingCount={myUpcomingCount}
         />
       )}
 
