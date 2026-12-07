@@ -75,3 +75,30 @@
   .res-row > :last-child { grid-column: 2; grid-row: 1 / span 3; }
   .admin__main { gap: var(--sp-8); }
 }
+
+/* Accès réseau (IP, code d'accès, n° de série) */
+.net { overflow: hidden; }
+.net__row {
+  display: grid; grid-template-columns: minmax(140px, 1fr) 1.1fr 1.2fr 1.3fr;
+  align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border);
+}
+.net__row:last-child { border-bottom: none; }
+.net__head { font-size: var(--fs-2xs); color: var(--fg-subtle); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.net__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.net__name strong { display: block; font-weight: 600; }
+.net__name small { display: block; font-size: var(--fs-2xs); color: var(--fg-subtle); }
+.net__field { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.net__value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); word-break: break-all; }
+.net__btn {
+  font: inherit; font-size: var(--fs-2xs); color: var(--fg-muted);
+  background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; cursor: pointer;
+}
+.net__btn:hover { color: var(--fg); background: var(--surface-hover); }
+.net__empty { font-size: var(--fs-xs); color: var(--fg-subtle); }
+@media (max-width: 760px) {
+  .net__head { display: none; }
+  .net__row { grid-template-columns: 1fr; gap: 6px; }
+  .net__row > [data-label] { display: flex; align-items: center; gap: var(--sp-2); }
+  .net__row > [data-label]::before { content: attr(data-label); width: 40px; flex-shrink: 0; font-size: var(--fs-2xs); color: var(--fg-subtle); }
+}

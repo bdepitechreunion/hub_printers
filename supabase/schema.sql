@@ -155,6 +155,25 @@ create policy "insert printer commands" on qp_printer_commands for insert to aut
   with check (qp_is_admin() and command in ('stop', 'pause', 'resume') and status = 'pending');
 -- Lecture/mise à jour réservées à la clé secrète du bridge (rôle service_role) - pas de policy select/update publique
 
+-- ── Accès réseau des imprimantes (IP, code d'accès LAN, numéro de série) ──────
+-- Écrit par le bridge (clé secrète), lisible uniquement par l'admin : le code
+-- d'accès donne le contrôle de l'imprimante sur le réseau local.
+
+create table if not exists qp_printer_network (
+  printer_id  text primary key,
+  serial      text,
+  ip          text,
+  access_code text,
+  updated_at  timestamptz default now()
+);
+
+alter table qp_printer_network enable row level security;
+
+drop policy if exists "admin read printer network" on qp_printer_network;
+create policy "admin read printer network" on qp_printer_network for select to authenticated
+  using (qp_is_admin());
+-- Pas de policy d'écriture : seul le bridge (service_role) écrit.
+
 -- ── Notifications push (abonnements Web Push de la PWA) ─────────────────────
 -- Un abonnement par appareil (endpoint). Le bridge les lit avec la clé secrète
 -- et envoie les notifications (début, fin, échec d'impression, rappel de créneau).

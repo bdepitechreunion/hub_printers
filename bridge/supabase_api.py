@@ -73,6 +73,30 @@ class SupabaseAPI:
             log.warning("upsert %s : %s %s", printer_id, r.status_code, r.text[:200])
         return r.ok
 
+    # ── Accès réseau (admin uniquement côté site) ─────────────────────────
+
+    def upsert_network(self, printer_id: str, serial: str, ip: str | None, access_code: str) -> bool:
+        payload = {
+            "printer_id": printer_id, "serial": serial, "ip": ip, "access_code": access_code,
+            "updated_at": datetime.now(UTC).isoformat(),
+        }
+        if self.dry_run:
+            log.debug("[dry-run] réseau %s ip=%s", printer_id, ip)
+            return True
+        try:
+            r = self.session.post(
+                f"{self.url}/rest/v1/qp_printer_network",
+                headers={"Content-Type": "application/json", "Prefer": "resolution=merge-duplicates"},
+                json=payload,
+                timeout=10,
+            )
+        except requests.RequestException as e:
+            log.warning("réseau %s : %s", printer_id, e)
+            return False
+        if not r.ok:
+            log.warning("réseau %s : %s %s", printer_id, r.status_code, r.text[:200])
+        return r.ok
+
     # ── Storage ───────────────────────────────────────────────────────────
 
     def upload(self, path: str, data: bytes, content_type: str) -> bool:

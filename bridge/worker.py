@@ -28,6 +28,7 @@ log = logging.getLogger("bridge.worker")
 
 MAX_FAILURES = 5        # cycles ratés avant de passer offline / reconnecter
 OFFLINE_REFRESH_SEC = 120  # renvoi de l'état offline tant que l'imprimante ne répond pas
+NETWORK_REFRESH_SEC = 600  # renvoi IP / code d'accès / SN pour l'admin, même sans changement
 STOP_GRACE_SEC = 20     # après un stop, on ignore l'état remonté pendant ce délai
 CAMERA_MIN_INTERVAL = 5.0
 CONNECT_GRACE_SEC = 15   # délai laissé au MQTT pour s'établir avant de compter un échec
@@ -68,6 +69,7 @@ class PrinterWorker:
         self._stop_grace_until = 0.0
         self._last_camera_upload = 0.0
         self._last_thumbnail_file: str | None = None
+        self._network_pushed: tuple[str | None, float] | None = None  # (ip, monotonic)
 
     # ── Cycle de vie ──────────────────────────────────────────────────────
 
@@ -103,6 +105,7 @@ class PrinterWorker:
     def tick(self) -> dict | None:
         """Un cycle de lecture. Renvoie la télémétrie poussée (ou None)."""
         ip = self.discovery.get_ip(self.cfg.serial) or self.cfg.fallback_ip
+        self._sync_network(ip)
         if not ip:
             self._register_failure("pas vue sur le réseau")
             return None
@@ -172,6 +175,16 @@ class PrinterWorker:
             png = reader.get_thumbnail_ftps(ip, self.cfg.access_code, current_file, plate)
             if png and self.api.upload(f"{self.cfg.id}/thumbnail.png", png, "image/png"):
                 data["thumbnail_version"] = int(time.time())
+
+    def _sync_network(self, ip: str | None) -> None:
+        """IP, code d'accès et SN pour le panneau admin : à chaque changement d'IP, sinon toutes les 10 min."""
+        now = time.monotonic()
+        last = self._network_pushed
+        if last and last[0] == ip and now - last[1] < NETWORK_REFRESH_SEC:
+            return
+        # Marqué même en cas d'échec : pas de nouvel essai à chaque cycle (table absente, réseau…).
+        self._network_pushed = (ip, now)
+        self.api.upsert_network(self.cfg.id, self.cfg.serial, ip, self.cfg.access_code)
 
     # ── Connexion ─────────────────────────────────────────────────────────
 

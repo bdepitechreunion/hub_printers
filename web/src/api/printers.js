@@ -110,3 +110,13 @@ export function subscribeToPrinterTelemetry(onRefresh) {
     }
   };
 }
+
+// ── Accès réseau (admin uniquement, via RLS) ───────────────────────────────
+
+export async function loadPrinterNetwork() {
+  const { data, error } = await supabase
+    .from('qp_printer_network')
+    .select('printer_id,serial,ip,access_code,updated_at');
+  if (error) { logDbError('loadPrinterNetwork', error); return {}; }
+  return Object.fromEntries((data || []).map(r => [r.printer_id, r]));
+}

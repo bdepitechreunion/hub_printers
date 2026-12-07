@@ -6,6 +6,7 @@ import { Avatar } from '../../components/Avatar.jsx';
 import { Btn, IconButton } from '../../components/Button.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { MaintenanceCard } from './MaintenanceCard.jsx';
+import { NetworkTable } from './NetworkTable.jsx';
 import { PrinterControlCard } from './PrinterControlCard.jsx';
 
 export function AdminPanel({ reservations, onReservationDeleted, onDeleteAllReservations, me, maintenanceMap = {}, telemetryMap = {}, onMaintenanceChange, onPrinterCommand }) {
@@ -68,6 +69,16 @@ export function AdminPanel({ reservations, onReservationDeleted, onDeleteAllRese
             <MaintenanceCard key={printer.id} printer={printer} maintenance={maintenanceMap[printer.id] || null} me={me} onRefresh={onMaintenanceChange} />
           ))}
         </div>
+      </section>
+
+      <section>
+        <div className="admin-section__head">
+          <div>
+            <h2 className="admin-section__title">Accès réseau</h2>
+            <p className="admin-section__sub">IP, code d'accès LAN et numéro de série, remontés par le bridge.</p>
+          </div>
+        </div>
+        <NetworkTable />
       </section>
 
       <section>
