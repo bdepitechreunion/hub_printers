@@ -1,5 +1,6 @@
 import React from 'react';
 import { loadReservations, subscribeToReservations } from '../api/reservations.js';
+import { rebaseNow } from '../lib/time.js';
 import { useLatestOnly } from './useLatestOnly.js';
 
 /**
@@ -30,9 +31,14 @@ export function useReservations({ pollMs = null } = {}) {
     return () => channel.unsubscribe();
   }, [reload]);
 
-  // Re-render toutes les 30s pour faire avancer les barres de progression.
+  // Toutes les 30 s : « maintenant » est recalé sur l'heure réelle et les
+  // réservations décalées d'autant, pour que la frise, le créneau en cours et
+  // les impressions non assignées restent justes sans recharger la page.
   React.useEffect(() => {
-    const id = setInterval(() => setReservations(r => [...r]), 30_000);
+    const id = setInterval(() => {
+      const delta = rebaseNow();
+      setReservations(list => delta ? list.map(r => ({ ...r, startMin: r.startMin - delta })) : [...list]);
+    }, 30_000);
     return () => clearInterval(id);
   }, []);
 

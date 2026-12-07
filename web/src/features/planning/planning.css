@@ -145,6 +145,8 @@
 .rblock--live  { --blk-bg: var(--live-bg, var(--epi-tech)); --blk-fg: var(--live-fg, var(--epi-black)); }
 .rblock--maint { --blk-bg: var(--epi-together); --blk-fg: var(--epi-black); }
 .rblock--dim { opacity: 0.25; }
+.rblock--claim { cursor: pointer; }
+.rblock--claim:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .rblock--hit { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); z-index: 4; }
 .rblock--compact { flex-direction: row; align-items: center; justify-content: flex-start; padding: 0 30px 0 9px; }
 .rblock__top { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -286,3 +288,12 @@
 
 .reserve-as { width: 100%; }
 .reserve-as .segmented__btn { flex: 1; height: 34px; }
+
+/* Affectation d'une impression non assignée */
+.claim { display: flex; flex-direction: column; gap: var(--sp-4); }
+.claim__job { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-sm); background: var(--surface-2, var(--surface-hover)); }
+.claim__thumb { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--r-xs); object-fit: contain; background: var(--bg); }
+.claim__thumb--empty { display: block; background: oklch(0.55 0.13 var(--hue)); opacity: 0.25; }
+.claim__file { font-weight: 650; }
+.claim__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--fg-muted); }
+.claim__text { font-size: var(--fs-sm); color: var(--fg-muted); line-height: 1.5; }

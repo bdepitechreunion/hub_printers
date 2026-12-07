@@ -1,7 +1,7 @@
 import React from 'react';
 import { PRINTERS, printerById } from '../../lib/printers.js';
 import { findNextAvailable } from '../../lib/schedule.js';
-import { NOW_FIXED, fmtDayLabel, fmtDuration, fmtRelativeFuture, fmtTime, getNextSlotOffset } from '../../lib/time.js';
+import { NOW_FIXED, holdClock, fmtDayLabel, fmtDuration, fmtRelativeFuture, fmtTime, getNextSlotOffset } from '../../lib/time.js';
 import { Btn } from '../../components/Button.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Overlay, SectionHead } from '../../components/Overlay.jsx';
@@ -18,6 +18,9 @@ export function ReserveModal({ open, onClose, onConfirm, defaultPrinterId, defau
   // Lu à l'ouverture seulement : le realtime ne doit pas réinitialiser le formulaire.
   const reservationsRef = React.useRef(reservations);
   reservationsRef.current = reservations;
+
+  // Les créneaux proposés sont calés sur NOW_FIXED : pas de recalage pendant le choix.
+  React.useEffect(() => (open ? holdClock() : undefined), [open]);
 
   React.useEffect(() => {
     if (!open) return;

@@ -86,6 +86,7 @@ export function buildLivePrintSlots(printers, telemetryMap, reservations, nowMin
       project: tel.current_file || 'Impression en cours',
       startMin: Math.floor(nowMin),
       durationMin: Math.max(5, Math.ceil(normalizeRemainingMinutes(tel))),
+      isUnassigned: true,
     });
   }
   return list;

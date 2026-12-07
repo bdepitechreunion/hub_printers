@@ -120,3 +120,11 @@ export async function loadPrinterNetwork() {
   if (error) { logDbError('loadPrinterNetwork', error); return {}; }
   return Object.fromEntries((data || []).map(r => [r.printer_id, r]));
 }
+
+export function getThumbnailUrl(printerId, thumbnailVersion) {
+  if (!thumbnailVersion) return null;
+  const { data } = supabase.storage
+    .from('qp-cameras')
+    .getPublicUrl(`${printerId}/thumbnail.png`);
+  return `${data.publicUrl}?v=${thumbnailVersion}`;
+}

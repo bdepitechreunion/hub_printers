@@ -4,7 +4,7 @@ import { StatusDot } from '../../components/StatePill.jsx';
 import { PrinterCard } from './PrinterCard.jsx';
 import './planning.css';
 
-export function DashboardView({ display, printerStatus, reservations, me, maintenanceMap, telemetryMap, onSlotClick, onPrinterClick, onReserveClick, onCancel, searchQuery }) {
+export function DashboardView({ display, printerStatus, reservations, me, maintenanceMap, telemetryMap, onSlotClick, onPrinterClick, onReserveClick, onCancel, onClaim, searchQuery }) {
   const gridRef = React.useRef(null);
   const [visibleId, setVisibleId] = React.useState(PRINTERS[0].id);
 
@@ -53,6 +53,7 @@ export function DashboardView({ display, printerStatus, reservations, me, mainte
               onReserve={onReserveClick}
               onOpenDetail={() => onPrinterClick(p.id)}
               onCancel={onCancel}
+              onClaim={onClaim}
               slotSize={display.slotSize}
               density={display.density}
               searchQuery={searchQuery}

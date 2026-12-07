@@ -1,8 +1,30 @@
 // Horloge de référence et formatage.
-// Toutes les durées de l'app sont exprimées en minutes relatives à NOW_FIXED
-// (l'instant de chargement de la page).
+// Toutes les durées de l'app sont exprimées en minutes relatives à NOW_FIXED.
+// NOW_FIXED est recalé régulièrement (rebaseNow) pour que « maintenant » reste
+// vrai sans recharger la page ; les modules l'importent en liaison vivante.
 const MS_PER_MIN = 60_000;
-export const NOW_FIXED = new Date();
+export let NOW_FIXED = new Date();
+
+let clockHolds = 0;
+
+/** Bloque le recalage tant qu'un formulaire manipule des minutes (créneau choisi…). */
+export function holdClock() {
+  clockHolds += 1;
+  let released = false;
+  return () => { if (!released) { released = true; clockHolds -= 1; } };
+}
+
+/**
+ * Recale NOW_FIXED sur l'heure actuelle. Renvoie le décalage en minutes à
+ * retrancher des `startMin` déjà calculés (0 si le recalage est bloqué).
+ */
+export function rebaseNow() {
+  if (clockHolds > 0) return 0;
+  const now = new Date();
+  const delta = (now.getTime() - NOW_FIXED.getTime()) / MS_PER_MIN;
+  NOW_FIXED = now;
+  return delta;
+}
 
 /** Minutes écoulées depuis NOW_FIXED (se met à jour à chaque appel). */
 export function elapsedMin() {

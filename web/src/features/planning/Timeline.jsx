@@ -9,7 +9,7 @@ import { readableTextOn } from '../../lib/colors.js';
  * - Les créneaux libres consécutifs forment une plage visible (« Libre · 2h30 ») ;
  *   chaque créneau de la plage est un bouton qui ouvre la réservation à cette heure.
  */
-export function Timeline({ hours, pixelsPerHour, slotSize, items, me, density, searchQuery, onSlotClick, onItemCancel, activeFilamentColor }) {
+export function Timeline({ hours, pixelsPerHour, slotSize, items, me, density, searchQuery, onSlotClick, onItemCancel, onItemClaim, activeFilamentColor }) {
   const totalMin = hours * 60;
   const height = hours * pixelsPerHour;
   const y = (min) => (min / 60) * pixelsPerHour;
@@ -93,6 +93,7 @@ export function Timeline({ hours, pixelsPerHour, slotSize, items, me, density, s
               highlighted={matchesSearch}
               compact={density === 'compact' || h < 44}
               onCancel={isMine ? onItemCancel : undefined}
+              onClaim={r.isUnassigned && onItemClaim ? () => onItemClaim(r) : undefined}
               liveColor={isLive ? activeFilamentColor : null}
             />
           );
@@ -107,7 +108,7 @@ export function Timeline({ hours, pixelsPerHour, slotSize, items, me, density, s
   );
 }
 
-function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted, compact, onCancel, liveColor }) {
+function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted, compact, onCancel, onClaim, liveColor }) {
   const isMaintenance = r.isMaintenance === true;
   const cls = [
     'rblock',
@@ -117,6 +118,7 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
     dimmed && 'rblock--dim',
     highlighted && 'rblock--hit',
     compact && 'rblock--compact',
+    onClaim && 'rblock--claim',
   ].filter(Boolean).join(' ');
 
   const name = isMaintenance ? 'Maintenance' : `${r.firstName} ${r.lastName}`;
@@ -130,7 +132,14 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
       // 1 px de marge en haut et en bas : deux réservations qui se suivent restent distinctes.
       // Créneau en cours : fond = couleur réelle du filament, texte noir ou blanc selon le contraste.
       style={{ top: top + 1, height: Math.max(height - 2, 18), ...(liveColor ? { '--live-bg': liveColor, '--live-fg': readableTextOn(liveColor) } : null) }}
-      title={`${name} · ${range}${r.project ? ` · ${r.project}` : ''}`}
+      title={onClaim ? `${r.project} · touche pour t'affecter cette impression` : `${name} · ${range}${r.project ? ` · ${r.project}` : ''}`}
+      {...(onClaim ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `Impression non assignée, ${range}. S'affecter cette impression`,
+        onClick: onClaim,
+        onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClaim(); } },
+      } : null)}
     >
       {compact ? (
         <>
@@ -146,7 +155,7 @@ function ReservationBlock({ r, top, height, isMine, isLive, dimmed, highlighted,
           </div>
           <div className="rblock__time">
             {range}
-            {isLive && <span className="rblock__live">en cours</span>}
+            {isLive && <span className="rblock__live">{onClaim ? 'à affecter' : 'en cours'}</span>}
           </div>
         </>
       )}

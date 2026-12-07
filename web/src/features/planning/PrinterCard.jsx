@@ -10,7 +10,7 @@ import { SectionHead } from '../../components/Overlay.jsx';
 import { StatePill } from '../../components/StatePill.jsx';
 import { Timeline } from './Timeline.jsx';
 
-export function PrinterCard({ printer, status, reservations, allReservations, me, onSlotClick, onReserve, onOpenDetail, onCancel, slotSize, density, searchQuery, hourSpan = 24, maintenance = null, telemetry = null }) {
+export function PrinterCard({ printer, status, reservations, allReservations, me, onSlotClick, onReserve, onOpenDetail, onCancel, onClaim, slotSize, density, searchQuery, hourSpan = 24, maintenance = null, telemetry = null }) {
   const HOURS = hourSpan;
   const PIXELS_PER_HOUR = density === 'compact' ? 36 : density === 'comfy' ? 64 : 48;
   const slotOffset = getNextSlotOffset(slotSize);
@@ -87,6 +87,7 @@ export function PrinterCard({ printer, status, reservations, allReservations, me
           searchQuery={searchQuery}
           onSlotClick={maintenance ? null : ((min) => onSlotClick && onSlotClick(printer.id, min))}
           onItemCancel={onCancel}
+          onItemClaim={onClaim ? () => onClaim(printer.id) : undefined}
           activeFilamentColor={ams.colors.length ? ams.colors[ams.active ?? 0] : null}
         />
       </div>

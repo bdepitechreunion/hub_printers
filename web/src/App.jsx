@@ -27,6 +27,7 @@ import { KioskView } from './features/kiosk/KioskView.jsx';
 import { DashboardView } from './features/planning/DashboardView.jsx';
 import { MyReservationsPanel } from './features/planning/MyReservationsPanel.jsx';
 import { PrinterDetailPanel } from './features/planning/PrinterDetailPanel.jsx';
+import { ClaimPrintModal } from './features/planning/ClaimPrintModal.jsx';
 import { ReserveModal } from './features/planning/ReserveModal.jsx';
 import { StatsPanel } from './features/planning/StatsPanel.jsx';
 
@@ -73,6 +74,7 @@ export default function App() {
   const [detailPrinterId, setDetailPrinterId] = React.useState(null);
   const [notif, setNotif] = React.useState(null);
   const [adminPanelOpen, setAdminPanelOpen] = React.useState(false);
+  const [claimPrinterId, setClaimPrinterId] = React.useState(null);
   const [statsOpen, setStatsOpen] = React.useState(false);
   const [installOpen, setInstallOpen] = React.useState(false);
   const [cameraFocusId, setCameraFocusId] = React.useState(null);
@@ -348,6 +350,7 @@ export default function App() {
             onPrinterClick={setDetailPrinterId}
             onReserveClick={openReserve}
             onCancel={handleCancel}
+            onClaim={me ? setClaimPrinterId : undefined}
             searchQuery={searchQuery}
           />
         ) : (
@@ -395,6 +398,15 @@ export default function App() {
             reservations={reservations}
             me={me}
             onCancel={handleCancel}
+          />
+
+          <ClaimPrintModal
+            printerId={claimPrinterId}
+            slot={reservationsForDisplay.find(r => r.isUnassigned && r.printerId === claimPrinterId) || null}
+            telemetry={claimPrinterId ? (telemetryMap[claimPrinterId] || null) : null}
+            me={me}
+            onClose={() => setClaimPrinterId(null)}
+            onClaim={handleClaimRunningPrint}
           />
 
           <PrinterDetailPanel
