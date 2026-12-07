@@ -11,6 +11,7 @@ Cycle de vie :
 
 from __future__ import annotations
 
+import json
 import logging
 import socket
 import threading
@@ -70,6 +71,7 @@ class PrinterWorker:
         self._last_camera_upload = 0.0
         self._last_thumbnail_file: str | None = None
         self._network_pushed: tuple[str | None, float] | None = None  # (ip, monotonic)
+        self._last_ams: tuple[list, int] | None = None  # (couleurs, index actif) connus
 
     # ── Cycle de vie ──────────────────────────────────────────────────────
 
@@ -135,6 +137,8 @@ class PrinterWorker:
             self._register_failure(reason, reconnect=True)
             return None
 
+        self._keep_active_filament(data)
+
         if time.monotonic() < self._stop_grace_until and data["state"] != "idle":
             data = {"state": "idle"}
 
@@ -155,6 +159,21 @@ class PrinterWorker:
         if self.notifier:
             self.notifier.observe(self.cfg, data, raw_state)
         return data
+
+    def _keep_active_filament(self, data: dict) -> None:
+        """Le MQTT omet parfois tray_now (≈ 1 message sur 4) : sans index actif, le
+        site retombait sur la 1re couleur. On garde le dernier filament actif connu
+        tant que les bobines chargées sont les mêmes."""
+        raw = data.get("ams_colors")
+        if not raw:
+            return
+        ams = json.loads(raw)
+        colors = ams.get("colors") or []
+        if ams.get("active") is not None:
+            self._last_ams = (colors, ams["active"])
+        elif self._last_ams and self._last_ams[0] == colors:
+            ams["active"] = self._last_ams[1]
+            data["ams_colors"] = json.dumps(ams)
 
     def _attach_media(self, data: dict, ip: str) -> None:
         if self.settings.camera_enabled:

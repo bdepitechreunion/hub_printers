@@ -37,16 +37,14 @@ export function normalizeRemainingMinutes(tel) {
 }
 
 export function parseActiveFilamentColor(telemetry) {
-  if (!telemetry?.ams_colors) return null;
-  try {
-    const parsed = JSON.parse(telemetry.ams_colors);
-    const colors = Array.isArray(parsed) ? parsed : parsed?.colors;
-    const active = Array.isArray(parsed) ? null : (parsed?.active ?? null);
-    if (!Array.isArray(colors) || !colors.length) return null;
-    const idx = (active != null && active >= 0 && active < colors.length) ? active : 0;
-    return safeFilamentColor(colors[idx]);
-  } catch { return null; }
+  const { colors, active } = parseAmsColors(telemetry);
+  if (!colors.length) return null;
+  return safeFilamentColor(colors[active ?? 0]);
 }
+
+// Dernier filament actif connu par imprimante : un relevé sans index actif
+// (MQTT incomplet) garde la couleur précédente au lieu de retomber sur la 1re bobine.
+const lastActiveByPrinter = new Map();
 
 /** Couleurs AMS brutes + index du filament actif : { colors: string[], active: number|null }. */
 export function parseAmsColors(telemetry) {
@@ -55,7 +53,12 @@ export function parseAmsColors(telemetry) {
     const parsed = JSON.parse(telemetry.ams_colors);
     const colors = Array.isArray(parsed) ? parsed : parsed?.colors;
     if (!Array.isArray(colors)) return { colors: [], active: null };
-    const active = Array.isArray(parsed) ? null : (parsed?.active ?? null);
-    return { colors, active: active != null && active >= 0 && active < colors.length ? active : null };
+    const raw = Array.isArray(parsed) ? null : (parsed?.active ?? null);
+    let active = raw != null && raw >= 0 && raw < colors.length ? raw : null;
+    const key = telemetry.printer_id;
+    const sig = colors.join(',');
+    if (key && active != null) lastActiveByPrinter.set(key, { sig, active });
+    else if (key && lastActiveByPrinter.get(key)?.sig === sig) active = lastActiveByPrinter.get(key).active;
+    return { colors, active };
   } catch { return { colors: [], active: null }; }
 }
