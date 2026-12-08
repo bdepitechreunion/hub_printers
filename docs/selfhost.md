@@ -103,3 +103,17 @@ Pour ne pas retomber dans le même problème (logs, CPU de la VM) :
   pour que le site ne la juge pas périmée (seuil : 120 s, `web/src/lib/telemetry.js`) ;
 - le site s'appuie sur le realtime ; les pollings de secours (maintenance,
   réservations en mode kiosque) passent à 5 min.
+
+## Un bridge qui ne s'arrête pas
+
+- `bridge/deploy/install.sh` installe un service launchd (`KeepAlive`) : relancé
+  30 s après tout arrêt, et au démarrage de la session.
+- Bambu Studio ouvert sur le Mac mini (n'importe quel compte) occupe les ports
+  SSDP 2021 / 1990. Avant, le bridge plantait au démarrage et launchd le relançait
+  en boucle. Désormais la découverte passe par un port libre (réponses aux
+  recherches) et reprend les ports 2021 / 1990 dès qu'ils se libèrent.
+- Supabase injoignable au démarrage (VM qui redémarre…) : le bridge réessaie
+  toutes les 30 s au lieu de quitter.
+- Le service launchd est lié à la session de l'utilisateur : après un redémarrage
+  du Mac mini, il faut que cette session soit ouverte (ouverture de session
+  automatique dans Réglages Système > Utilisateurs et groupes).
