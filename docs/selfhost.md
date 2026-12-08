@@ -1,0 +1,105 @@
+# Supabase auto-hébergé
+
+Le plan gratuit de Supabase Cloud ne suffisait plus (quota de logs dépassé :
+le bridge réécrivait l'état des 5 imprimantes toutes les 12 s, et chaque écriture
+déclenchait un refetch par onglet ouvert). Supabase tourne désormais sur une VM
+du lab ; le site (Vercel) et la connexion GitHub pointent déjà dessus.
+
+Le bridge, lui, reste sur le Mac mini : il doit être sur le réseau local des
+imprimantes (MQTT/FTPS en LAN), que la VM ne peut pas joindre.
+
+```
+imprimantes ──LAN── Mac mini (bridge) ──HTTPS──▶ VM du lab (Supabase) ◀──HTTPS── site Vercel / navigateurs
+```
+
+## L'instance
+
+| | |
+|---|---|
+| URL publique | `https://aurelien-loyer-supabase.tekrun-global.duckdns.org` |
+| Machine | VM du lab, Debian 13, 2 cœurs, 4 Go de RAM, 20 Go de disque |
+| Accès SSH | `ssh aurelien-loyer-hub-printers` (configuration ci-dessous) |
+| Distribution | Supabase officiel, `self-hosted/v0.8.6`, dans `~/supabase` |
+| Services lancés | `db auth rest realtime storage imgproxy meta studio api-gw` (pas `functions` ni `supavisor`) |
+| Exposition | passerelle (`api-gw`) sur le port 20240, publiée via le portail du lab (uplink zeop, HTTPS Let's Encrypt) |
+| Sauvegarde | `~/backups/backup.sh`, tous les jours à 3 h 15, 14 jours gardés, **locale à la VM seulement** |
+| Secrets | `~/supabase/.env` sur la VM (jamais dans ce dépôt) |
+
+Redémarrer les services (après un reboot de la VM, une mise à jour…) :
+
+```bash
+cd ~/supabase && docker compose up -d --wait db auth rest realtime storage imgproxy meta studio api-gw
+```
+
+Callback OAuth GitHub : `https://aurelien-loyer-supabase.tekrun-global.duckdns.org/auth/v1/callback`.
+
+> La sauvegarde reste sur la VM : si la VM est perdue, les sauvegardes aussi.
+> En copier une ailleurs de temps en temps.
+
+## Accès SSH à la VM
+
+La VM n'est joignable que par rebond via la passerelle du lab. Dans `~/.ssh/config` :
+
+```
+Host aurelien-loyer-hub-printers
+    HostName 192.168.102.24
+    User aurelien-loyer
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    ProxyJump aurelien-loyer@tekrun-global.duckdns.org:45817
+
+Host tekrun-global.duckdns.org
+    Port 45817
+    User aurelien-loyer
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+```
+
+La clé `~/.ssh/id_ed25519` de la machine doit être enregistrée sur le portail
+du lab ; sinon l'y ajouter (contenu de `~/.ssh/id_ed25519.pub`).
+
+## Brancher le bridge (Mac mini)
+
+À faire sur le Mac mini, dans le clone du dépôt :
+
+1. Récupérer le code à jour :
+   ```bash
+   git checkout main && git pull
+   ```
+2. Ajouter les blocs SSH ci-dessus dans `~/.ssh/config`, puis vérifier :
+   ```bash
+   ssh aurelien-loyer-hub-printers true
+   ```
+3. Dans le `.env` **à la racine du dépôt** (celui que lit le bridge) :
+   ```
+   SUPABASE_URL=https://aurelien-loyer-supabase.tekrun-global.duckdns.org
+   SUPABASE_SECRET_KEY=<valeur affichée par la commande ci-dessous>
+   ```
+   La clé secrète se lit sur la VM :
+   ```bash
+   ssh aurelien-loyer-hub-printers 'grep ^SUPABASE_SECRET_KEY= ~/supabase/.env'
+   ```
+   (Si `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` servent aussi en
+   local pour `npm run dev`, les faire pointer sur la nouvelle instance.)
+4. Relancer le service :
+   ```bash
+   bridge/deploy/install.sh
+   ```
+   En cas de souci, lancer le bridge à la main pour voir les erreurs
+   (arrêter le service avant avec `bridge/deploy/install.sh uninstall`, puis
+   relancer `install.sh` une fois corrigé) :
+   ```bash
+   bridge/deploy/run.sh -v
+   ```
+5. Vérifier sur https://hub-printers.cayo.re que les imprimantes repassent à
+   jour en moins d'une minute.
+
+## Moins d'écritures
+
+Pour ne pas retomber dans le même problème (logs, CPU de la VM) :
+
+- le bridge n'écrit la télémétrie que si elle change (températures ignorées,
+  elles bougent d'1 °C en permanence), plus un battement de cœur toutes les 60 s
+  pour que le site ne la juge pas périmée (seuil : 120 s, `web/src/lib/telemetry.js`) ;
+- le site s'appuie sur le realtime ; les pollings de secours (maintenance,
+  réservations en mode kiosque) passent à 5 min.

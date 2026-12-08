@@ -62,7 +62,7 @@ export default function App() {
   const { me, loading: authLoading, logout } = useAuth();
   const {
     reservations, setReservations, loading: loadingReservations, wsStatus, reload: reloadReservations,
-  } = useReservations({ pollMs: IS_KIOSK ? 15_000 : null });
+  } = useReservations({ pollMs: IS_KIOSK ? 300_000 : null });
   const { maintenanceMap, refresh: refreshMaintenance } = useMaintenance();
   const { telemetryMap, setTelemetryMap } = usePrinterTelemetry();
 
