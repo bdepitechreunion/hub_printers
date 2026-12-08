@@ -16,8 +16,8 @@ imprimantes ──LAN── Mac mini (bridge) ──HTTPS──▶ VM du lab (Su
 
 | | |
 |---|---|
-| URL publique | `https://aurelien-loyer-supabase.tekrun-global.duckdns.org` |
-| Machine | VM du lab, Debian 13, 2 cœurs, 4 Go de RAM, 20 Go de disque |
+| URL publique | `https://sebastien2-nourry-supabase.tekrun-global.duckdns.org` |
+| Machine | VM du lab `hub-printers` (192.168.102.24), Debian 13, 2 cœurs, 4 Go de RAM, 20 Go de disque, gérée par un administrateur du lab |
 | Accès SSH | `ssh aurelien-loyer-hub-printers` (configuration ci-dessous) |
 | Distribution | Supabase officiel, `self-hosted/v0.8.6`, dans `~/supabase` |
 | Services lancés | `db auth rest realtime storage imgproxy meta studio api-gw` (pas `functions` ni `supavisor`) |
@@ -31,7 +31,13 @@ Redémarrer les services (après un reboot de la VM, une mise à jour…) :
 cd ~/supabase && docker compose up -d --wait db auth rest realtime storage imgproxy meta studio api-gw
 ```
 
-Callback OAuth GitHub : `https://aurelien-loyer-supabase.tekrun-global.duckdns.org/auth/v1/callback`.
+L'URL publique dépend du compte qui gère la VM sur le portail (elle a changé
+quand un administrateur l'a reprise). Si elle change encore, la mettre à jour :
+`SUPABASE_URL` du bridge, `VITE_SUPABASE_URL` sur Vercel (puis redéployer),
+`API_EXTERNAL_URL` / `SUPABASE_PUBLIC_URL` dans `~/supabase/.env` (puis relancer
+`auth`), et la callback de l'OAuth App GitHub.
+
+Callback OAuth GitHub : `https://sebastien2-nourry-supabase.tekrun-global.duckdns.org/auth/v1/callback`.
 
 > La sauvegarde reste sur la VM : si la VM est perdue, les sauvegardes aussi.
 > En copier une ailleurs de temps en temps.
@@ -72,7 +78,7 @@ du lab ; sinon l'y ajouter (contenu de `~/.ssh/id_ed25519.pub`).
    ```
 3. Dans le `.env` **à la racine du dépôt** (celui que lit le bridge) :
    ```
-   SUPABASE_URL=https://aurelien-loyer-supabase.tekrun-global.duckdns.org
+   SUPABASE_URL=https://sebastien2-nourry-supabase.tekrun-global.duckdns.org
    SUPABASE_SECRET_KEY=<valeur affichée par la commande ci-dessous>
    ```
    La clé secrète se lit sur la VM :

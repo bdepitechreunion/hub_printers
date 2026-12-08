@@ -57,7 +57,7 @@ Mise en place, une seule fois :
 1. **GitHub** → Settings → Developer settings → OAuth Apps → *New OAuth App*
    (idéalement dans l'organisation GitHub du BDE) :
    - Homepage URL : l'URL Vercel du site ;
-   - Authorization callback URL : `https://aurelien-loyer-supabase.tekrun-global.duckdns.org/auth/v1/callback`
+   - Authorization callback URL : `https://sebastien2-nourry-supabase.tekrun-global.duckdns.org/auth/v1/callback`
      (instance auto-hébergée, voir [`docs/selfhost.md`](docs/selfhost.md) ;
      sur Supabase Cloud ce serait `https://<ref>.supabase.co/auth/v1/callback`).
    Générer un *client secret*.
