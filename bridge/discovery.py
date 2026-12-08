@@ -86,22 +86,35 @@ def parse_ssdp(data: bytes) -> DiscoveredPrinter | None:
     )
 
 
-def _open_sockets() -> list[socket.socket]:
-    socks = []
-    for port in SSDP_PORTS:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+def _open_reply_socket() -> socket.socket:
+    """Socket sur un port libre : envoie les M-SEARCH et reçoit les réponses
+    unicast des imprimantes. Marche même quand 2021 / 1990 sont pris."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    s.bind(("", 0))
+    return s
+
+
+def _open_listen_socket(port: int) -> socket.socket | None:
+    """Écoute des annonces sur un port SSDP. None si le port est déjà pris
+    (Bambu Studio ouvert sur le Mac, dans n'importe quelle session)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    try:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         if hasattr(socket, "SO_REUSEPORT"):
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         s.bind(("", port))
-        try:
-            mreq = struct.pack("4s4s", socket.inet_aton(SSDP_MULTICAST), socket.inet_aton("0.0.0.0"))
-            s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
-        except OSError as e:  # pas bloquant : les annonces broadcast suffisent
-            log.debug("multicast indisponible sur le port %s : %s", port, e)
-        socks.append(s)
-    return socks
+    except OSError as e:
+        s.close()
+        log.debug("port SSDP %s indisponible : %s", port, e)
+        return None
+    try:
+        mreq = struct.pack("4s4s", socket.inet_aton(SSDP_MULTICAST), socket.inet_aton("0.0.0.0"))
+        s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+    except OSError as e:  # pas bloquant : les annonces broadcast suffisent
+        log.debug("multicast indisponible sur le port %s : %s", port, e)
+    return s
 
 
 class PrinterDiscovery:
@@ -119,14 +132,17 @@ class PrinterDiscovery:
         self._cond = threading.Condition()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
-        self._socks: list[socket.socket] = []
+        self._socks: list[socket.socket] = []  # [socket de réponse, puis ports SSDP ouverts]
+        self._listening: dict[int, socket.socket] = {}
+        self._warned_ports: set[int] = set()
 
     # ── Cycle de vie ──────────────────────────────────────────────────────
 
     def start(self) -> PrinterDiscovery:
         if self._thread:
             return self
-        self._socks = _open_sockets()
+        self._socks = [_open_reply_socket()]
+        self._open_missing_ports()
         self._thread = threading.Thread(target=self._run, name="printer-discovery", daemon=True)
         self._thread.start()
         self.search()
@@ -138,7 +154,7 @@ class PrinterDiscovery:
             self._thread.join(timeout=2)
         for s in self._socks:
             s.close()
-        self._thread, self._socks = None, []
+        self._thread, self._socks, self._listening = None, [], {}
 
     def __enter__(self):
         return self.start()
@@ -193,8 +209,25 @@ class PrinterDiscovery:
                 if printer:
                     self._record(printer)
             if time.monotonic() - last_search >= self._search_interval:
+                self._open_missing_ports()
                 self.search()
                 last_search = time.monotonic()
+
+    def _open_missing_ports(self) -> None:
+        """(Ré)essaie d'écouter les ports SSDP pas encore ouverts. Un port pris
+        n'est jamais bloquant : les réponses aux M-SEARCH arrivent quand même."""
+        for port in SSDP_PORTS:
+            if port in self._listening:
+                continue
+            s = _open_listen_socket(port)
+            if s:
+                self._listening[port] = s
+                self._socks.append(s)
+                log.info("Découverte : écoute du port SSDP %s", port)
+            elif port not in self._warned_ports:
+                self._warned_ports.add(port)
+                log.warning("Découverte : port SSDP %s déjà pris (Bambu Studio ouvert ?), "
+                            "on s'appuie sur les réponses aux recherches", port)
 
     def _record(self, printer: DiscoveredPrinter) -> None:
         with self._cond:

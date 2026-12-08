@@ -13,7 +13,7 @@ export function useMaintenance() {
   React.useEffect(() => {
     refresh();
     const channel = subscribeToMaintenance(refresh);
-    const poll = setInterval(refresh, 10_000);
+    const poll = setInterval(refresh, 300_000); // polling de secours (5 min)
     return () => { channel.unsubscribe(); clearInterval(poll); };
   }, [refresh]);
 

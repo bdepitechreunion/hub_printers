@@ -28,6 +28,7 @@ from worker import PrinterWorker
 log = logging.getLogger("bridge")
 
 DISCOVERY_WARMUP_SEC = 10   # attente max des premières annonces SSDP au démarrage
+SUPABASE_RETRY_SEC = 30     # Supabase injoignable au démarrage : on réessaie au lieu de quitter
 ONCE_MQTT_WAIT_SEC = 30     # --once : délai max pour recevoir l'état MQTT
 
 
@@ -118,10 +119,16 @@ def main(argv: list[str] | None = None) -> int:
 
     api = SupabaseAPI(settings.supabase_url, settings.supabase_secret_key, dry_run=args.dry_run)
     if not args.dry_run:
-        ok, message = api.check()
-        log.info(message)
-        if not ok:
-            return 1
+        # On ne quitte pas si Supabase est injoignable (VM qui redémarre, réseau…) :
+        # le bridge doit tourner en continu. --once garde l'ancien comportement.
+        while True:
+            ok, message = api.check()
+            log.info(message)
+            if ok:
+                break
+            if args.once:
+                return 1
+            time.sleep(SUPABASE_RETRY_SEC)
 
     workers_by_serial: dict[str, PrinterWorker] = {}
     discovery = PrinterDiscovery(

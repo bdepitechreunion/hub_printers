@@ -34,6 +34,11 @@ STOP_GRACE_SEC = 20     # après un stop, on ignore l'état remonté pendant ce 
 CAMERA_MIN_INTERVAL = 5.0
 CONNECT_GRACE_SEC = 15   # délai laissé au MQTT pour s'établir avant de compter un échec
 MQTT_PORT = 8883
+# Télémétrie inchangée renvoyée quand même : le site la juge périmée après 120 s
+# (cf. web/src/lib/telemetry.js).
+HEARTBEAT_SEC = 60
+# Bougent d'1 °C en permanence : ignorés pour décider s'il faut écrire.
+NOISY_FIELDS = {"nozzle_temp", "bed_temp", "chamber_temp"}
 
 STATE_ICONS = {"printing": "🖨 ", "paused": "⏸ ", "error": "⚠️ ", "idle": "✅", "offline": "💤"}
 
@@ -72,6 +77,7 @@ class PrinterWorker:
         self._last_thumbnail_file: str | None = None
         self._network_pushed: tuple[str | None, float] | None = None  # (ip, monotonic)
         self._last_ams: tuple[list, int] | None = None  # (couleurs, index actif) connus
+        self._pushed: tuple[dict, float] | None = None  # (télémétrie hors NOISY_FIELDS, monotonic)
 
     # ── Cycle de vie ──────────────────────────────────────────────────────
 
@@ -154,11 +160,26 @@ class PrinterWorker:
         self._failures = 0
         self._failure_reason = None
         self._offline_pushed_at = None
-        ok = self.api.upsert_telemetry(self.cfg.id, data)
+        ok = self._push_if_changed(data)
         self._log_summary(data, ok)
         if self.notifier:
             self.notifier.observe(self.cfg, data, raw_state)
         return data
+
+    def _push_if_changed(self, data: dict) -> bool:
+        """N'écrit la télémétrie que si elle a changé (températures exclues), ou
+        toutes les HEARTBEAT_SEC pour que le site ne la juge pas périmée.
+
+        Chaque upsert coûte une requête, un événement realtime et un refetch de
+        chaque onglet ouvert du site : réécrire un état identique à chaque cycle
+        saturait les logs de Supabase."""
+        key = {k: v for k, v in data.items() if k not in NOISY_FIELDS}
+        now = time.monotonic()
+        if self._pushed and self._pushed[0] == key and now - self._pushed[1] < HEARTBEAT_SEC:
+            return True
+        ok = self.api.upsert_telemetry(self.cfg.id, data)
+        self._pushed = (key, now) if ok else None
+        return ok
 
     def _keep_active_filament(self, data: dict) -> None:
         """Le MQTT omet parfois tray_now (≈ 1 message sur 4) : sans index actif, le
@@ -245,6 +266,7 @@ class PrinterWorker:
         first = self._offline_pushed_at is None
         if first or now - self._offline_pushed_at >= OFFLINE_REFRESH_SEC:
             self._offline_pushed_at = now
+            self._pushed = None
             self.api.upsert_telemetry(self.cfg.id, OFFLINE_TELEMETRY)
             if first:
                 self._log_summary({"state": "offline"}, True, reason=reason)
@@ -267,6 +289,7 @@ class PrinterWorker:
         log.info("🎮 %s → %s : %s", self.cfg.name, action, "OK" if ok else "KO")
         if ok and action == "stop":
             self._stop_grace_until = time.monotonic() + STOP_GRACE_SEC
+            self._pushed = None
             self.api.upsert_telemetry(self.cfg.id, {"state": "idle"})
         return ok
 
